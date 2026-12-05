@@ -1,4 +1,5 @@
 import os
+from hashlib import sha1
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,7 +10,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from dotenv import load_dotenv
 from fastapi.testclient import TestClient
-from sqlalchemy import text
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
 from app.config import get_settings
@@ -18,11 +19,12 @@ from app.main import create_app
 from app.tenancy.models import Tenant, User
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+TEST_DATABASE = f"nexo_test_{sha1(str(REPO_ROOT).encode()).hexdigest()[:8]}"
 load_dotenv(os.environ.get("NEXO_ENV_FILE", REPO_ROOT / ".env"), override=True)
 for variable in ("DATABASE_URL", "MIGRATION_DATABASE_URL"):
     os.environ[variable] = (
         make_url(os.environ[variable])
-        .set(database="nexo_test")
+        .set(database=TEST_DATABASE)
         .render_as_string(hide_password=False)
     )
 os.environ["APP_ENV"] = "test"
@@ -30,6 +32,35 @@ os.environ["APP_ENV"] = "test"
 
 @pytest.fixture(scope="session")
 def db_setup():
+    # Serialize suites in the same worktree, including database creation/migrations.
+    # Different worktrees use different databases and advisory locks.
+    bootstrap_engine = create_engine(
+        make_url(os.environ["MIGRATION_DATABASE_URL"]).set(database="postgres"),
+        isolation_level="AUTOCOMMIT",
+    )
+    with bootstrap_engine.connect() as connection:
+        connection.execute(
+            text("SELECT pg_advisory_lock(hashtext(:database))"),
+            {"database": TEST_DATABASE},
+        )
+        try:
+            exists = connection.execute(
+                text("SELECT 1 FROM pg_database WHERE datname = :database"),
+                {"database": TEST_DATABASE},
+            ).scalar()
+            if not exists:
+                # The identifier contains only a fixed prefix and hexadecimal digits.
+                connection.exec_driver_sql(f'CREATE DATABASE "{TEST_DATABASE}"')
+            yield from _run_database_tests()
+        finally:
+            connection.execute(
+                text("SELECT pg_advisory_unlock(hashtext(:database))"),
+                {"database": TEST_DATABASE},
+            )
+    bootstrap_engine.dispose()
+
+
+def _run_database_tests():
     get_settings.cache_clear()
     config = Config(str(REPO_ROOT / "api" / "alembic.ini"))
     command.upgrade(config, "head")
