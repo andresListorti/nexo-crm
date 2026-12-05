@@ -1,9 +1,11 @@
 from collections.abc import Callable
 from time import monotonic
+from typing import Annotated
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
+from app.auth.deps import Principal, get_principal
 from app.config import Settings, get_settings
 from app.http.middleware import (
     BodySizeLimitMiddleware,
@@ -39,5 +41,15 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/api/v1/me")
+    def me(principal: Annotated[Principal, Depends(get_principal)]) -> dict:
+        return {
+            "sub": principal.sub,
+            "user_id": str(principal.user_id),
+            "tenant_id": str(principal.tenant_id),
+            "role": principal.role,
+            "permissions": sorted(principal.permissions),
+        }
 
     return app
