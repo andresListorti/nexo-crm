@@ -26,7 +26,7 @@ def create_app(
 ) -> FastAPI:
     app = FastAPI(
         title="Nexo CRM API",
-        version="0.1.0",
+        version="0.2.0",
         description="Bilingual (EN/ES) multi-tenant CRM. Demo data only.",
     )
     app.state.settings = settings if settings is not None else get_settings()

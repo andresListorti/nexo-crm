@@ -29,6 +29,9 @@ services:
         condition: service_healthy
     ports:
       - "8000:8000"
+    volumes:
+      - nexo_devkeys:/srv/nexo/.dev-keys
 
 volumes:
   nexo_pgdata:
+  nexo_devkeys:

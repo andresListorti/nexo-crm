@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /srv/nexo
 RUN groupadd --system nexo && useradd --system --gid nexo --create-home nexo
 COPY . .
-RUN pip install --no-cache-dir . && chown -R nexo:nexo /srv/nexo
+RUN pip install --no-cache-dir . && mkdir -p /srv/nexo/.dev-keys && chown -R nexo:nexo /srv/nexo
 USER nexo
 EXPOSE 8000
 
