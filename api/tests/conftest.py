@@ -75,7 +75,11 @@ def _run_database_tests():
 @pytest.fixture(autouse=True)
 def clean_db(db_setup):
     with admin_session() as session:
-        session.execute(text("TRUNCATE contacts, companies, users, tenants CASCADE"))
+        session.execute(
+            text(
+                "TRUNCATE ai_suggestions, activities, contacts, companies, users, tenants CASCADE"
+            )
+        )
 
 
 def create_tenant(name):
