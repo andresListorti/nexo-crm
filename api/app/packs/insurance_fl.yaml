@@ -39,3 +39,14 @@ fields:
       type: date
       label: {en: Renewal date, es: Fecha de renovación}
       required: true
+
+reminders:
+  - key: renewal_soon
+    stages: [bound, renewal_due]
+    date_field: renewal_date
+    days_before: 30
+    label: {en: Policy renewal coming up, es: Se acerca la renovación de la póliza}
+  - key: quote_stale
+    stages: [quoted]
+    idle_days: 5
+    label: {en: Quote with no follow-up, es: Cotización sin seguimiento}

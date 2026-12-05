@@ -14,7 +14,8 @@ from app.auth.deps import Principal, get_principal
 from app.http.pagination import Page, PageParams
 
 Action = Literal[
-    "create", "update", "delete", "stage_change", "consent", "ai_accept", "ai_reject"
+    "create", "update", "delete", "stage_change", "consent", "ai_accept", "ai_reject",
+    "resolve", "done", "snooze"
 ]
 _principal: ContextVar[Principal | None] = ContextVar("audit_principal", default=None)
 _secret_keys = {
@@ -133,3 +134,21 @@ def list_entries(
         limit=params.limit,
         offset=params.offset,
     )
+
+
+def record_system(
+    session: Session,
+    tenant_id: UUID,
+    action: Action,
+    entity: str,
+    entity_id: UUID | None,
+    diff: dict,
+) -> None:
+    """Record a background write in the caller's transaction without a user actor."""
+    from app.audit.models import AuditEntry
+
+    session.add(AuditEntry(
+        tenant_id=tenant_id, actor_user_id=None, action=action,
+        entity=entity, entity_id=entity_id, diff=sanitize(diff),
+    ))
+    session.flush()

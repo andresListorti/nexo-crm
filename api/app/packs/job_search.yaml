@@ -39,3 +39,17 @@ fields:
     - key: remote
       type: boolean
       label: {en: Remote, es: Remoto}
+
+    - key: interview_date
+      type: date
+      label: {en: Interview date, es: Fecha de entrevista}
+reminders:
+  - key: follow_up
+    stages: [applied]
+    idle_days: 7
+    label: {en: Follow up on your application, es: Hacé seguimiento de la postulación}
+  - key: interview_soon
+    stages: [screening, interview]
+    date_field: interview_date
+    days_before: 1
+    label: {en: Interview coming up, es: Se acerca la entrevista}

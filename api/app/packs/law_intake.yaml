@@ -23,3 +23,9 @@ fields:
       label: {en: Practice area, es: Área de práctica}
       options: [immigration, personal_injury, family, criminal]
   deal: []
+
+reminders:
+  - key: consult_stale
+    stages: [consult]
+    idle_days: 3
+    label: {en: Consultation with no follow-up, es: Consulta sin seguimiento}
