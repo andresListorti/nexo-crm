@@ -36,6 +36,12 @@ def create_app(
     app.include_router(audit_router)
     app.include_router(packs_router)
 
+    # router slot: deals (replace this line with: from app.deals.router import router as deals_router; app.include_router(deals_router))
+
+    # router slot: consent (replace this line with: from app.consent.router import router as consent_router; app.include_router(consent_router))
+
+    # router slot: activities (replace this line with: from app.activities.router import router as activities_router; app.include_router(activities_router))
+
     # Last added runs first: headers and CORS also cover 413/429 responses.
     app.add_middleware(BodySizeLimitMiddleware)
     app.add_middleware(
