@@ -14,6 +14,7 @@ from app.http.middleware import (
     RateLimitMiddleware,
     SecurityHeadersMiddleware,
 )
+from app.packs.router import router as packs_router
 
 
 def create_app(
@@ -30,6 +31,7 @@ def create_app(
     settings = app.state.settings
     app.include_router(companies_router)
     app.include_router(contacts_router)
+    app.include_router(packs_router)
 
     # Last added runs first: headers and CORS also cover 413/429 responses.
     app.add_middleware(BodySizeLimitMiddleware)

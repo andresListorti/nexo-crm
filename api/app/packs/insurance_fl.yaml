@@ -1,0 +1,41 @@
+key: insurance_fl
+name: {en: Florida Insurance, es: Seguros de Florida}
+pipeline:
+  - key: new
+    label: {en: New, es: Nuevo}
+    order: 0
+  - key: contacted
+    label: {en: Contacted, es: Contactado}
+    order: 1
+  - key: quoted
+    label: {en: Quoted, es: Cotizado}
+    order: 2
+  - key: bound
+    label: {en: Bound, es: Emitido}
+    order: 3
+    is_won: true
+  - key: renewal_due
+    label: {en: Renewal due, es: Renovación pendiente}
+    order: 4
+  - key: lost
+    label: {en: Lost, es: Perdido}
+    order: 5
+    is_lost: true
+fields:
+  company: []
+  contact:
+    - key: county
+      type: string
+      label: {en: County, es: Condado}
+  deal:
+    - key: policy_type
+      type: enum
+      label: {en: Policy type, es: Tipo de póliza}
+      options: [auto, home, flood, life, health, commercial]
+    - key: carrier
+      type: string
+      label: {en: Carrier, es: Aseguradora}
+    - key: renewal_date
+      type: date
+      label: {en: Renewal date, es: Fecha de renovación}
+      required: true
