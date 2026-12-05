@@ -17,6 +17,7 @@ dependencies = [
     "pyjwt[crypto]",
     "email-validator",
     "httpx",
+    "pyyaml>=6,<7",
 ]
 
 [project.optional-dependencies]
