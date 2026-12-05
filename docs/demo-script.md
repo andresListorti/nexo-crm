@@ -1,6 +1,6 @@
 # Five-minute CTO demo — v1.0
 
-Use fictional seed data and the local Fake AI only. Prepare the environment before the five-minute presentation: follow the README's `.env` setup, leave `ANTHROPIC_API_KEY` and `VITE_AUTH0_DOMAIN` empty, and use a POSIX shell from the repository root. Commands and expected behavior below are a walkthrough, not evidence that a browser demo has been run.
+Use fictional seed data and the local Fake AI only. Prepare the environment before the five-minute presentation: follow the README's `.env` setup, leave `ANTHROPIC_API_KEY` and `VITE_AUTH0_DOMAIN` empty, and use a POSIX shell from the repository root.
 
 ## Preparation / start (0:00–0:40)
 
@@ -22,7 +22,7 @@ Paste the insurance admin token in the web demo sign-in form. The app validates 
 
 Show contact details, related deals, consent and timeline. In the consent form choose `email`, status `revoked`, source `fictional-demo-walkthrough`, and save. This explicit step makes the demonstration repeatable regardless of seed history. Channels are `email`, `sms`, `call`.
 
-In the AI panel select email and request a follow-up draft. Expect 409 and `No granted consent for channel email`; controls remain usable. Explain that this is a consent gate, not a provider failure. In the consent form grant email consent with the same fictional source and save. Request the follow-up again. With Fake, no paid provider is called.
+In the AI panel select email and request a follow-up draft. Expect the API to answer 409 and the panel to show "No granted consent for Email"; controls remain usable. Explain that this is a consent gate, not a provider failure. In the consent form grant email consent with the same fictional source and save. Request the follow-up again. With Fake, no paid provider is called.
 
 ## Review, accept and timeline (2:30–3:20)
 

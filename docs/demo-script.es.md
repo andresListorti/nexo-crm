@@ -1,6 +1,6 @@
 # Demo de cinco minutos para CTO — v1.0
 
-Usá solo datos ficticios de la carga demo e IA Fake local. Prepará el entorno antes de los cinco minutos: seguí la configuración `.env` del README, dejá `ANTHROPIC_API_KEY` y `VITE_AUTH0_DOMAIN` vacías y usá una terminal POSIX desde la raíz. Los comandos y resultados esperados son una guía; no prueban que se haya recorrido la demo en navegador.
+Usá solo datos ficticios de la carga demo e IA Fake local. Prepará el entorno antes de los cinco minutos: seguí la configuración `.env` del README, dejá `ANTHROPIC_API_KEY` y `VITE_AUTH0_DOMAIN` vacías y usá una terminal POSIX desde la raíz.
 
 ## Preparación y arranque (0:00–0:40)
 
@@ -22,7 +22,7 @@ Pegá el token del administrador de seguros en el formulario de ingreso demo. La
 
 Mostrá detalle, negocios relacionados, consentimiento y cronología. En el formulario de consentimiento elegí `email`, estado `revoked`, fuente `fictional-demo-walkthrough` y guardá. Este paso hace repetible la demo sin depender del historial inicial. Los canales son `email`, `sms`, `call`.
 
-En el panel de IA elegí email y pedí un borrador de seguimiento. Esperá 409 y `No granted consent for channel email`; los controles siguen disponibles. Explicá que es un control de consentimiento, no un fallo del proveedor. Otorgá consentimiento de email en el formulario, con la misma fuente ficticia, y guardá. Pedí el seguimiento otra vez. Fake no llama a un proveedor pago.
+En el panel de IA elegí email y pedí un borrador de seguimiento. La API responde 409 y el panel muestra "No hay consentimiento otorgado para Correo electrónico"; los controles siguen disponibles. Explicá que es un control de consentimiento, no un fallo del proveedor. Otorgá consentimiento de email en el formulario, con la misma fuente ficticia, y guardá. Pedí el seguimiento otra vez. Fake no llama a un proveedor pago.
 
 ## Revisión, aceptación y cronología (2:30–3:20)
 

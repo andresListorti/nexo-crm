@@ -2,9 +2,9 @@
 
 [English](README.md)
 
-**Estado: documentación v1.0**
+**Estado: v1.0**
 
-CRM en inglés y español para servicios profesionales, con packs configurables de seguros, admisión jurídica y búsqueda laboral. El código incluye una SPA React, API FastAPI y PostgreSQL 16 con aislamiento entre tenants. La actualización de versiones de paquetes y la integración de la entrega son tareas separadas; esta guía no certifica el funcionamiento en Docker o navegador.
+CRM en inglés y español para servicios profesionales, con packs configurables de seguros, admisión jurídica y búsqueda laboral. El código incluye una SPA React, API FastAPI y PostgreSQL 16 con aislamiento entre tenants.
 
 ## Funciones
 
@@ -78,7 +78,7 @@ npm test
 npm run build
 ```
 
-La compilación incluye el chequeo TypeScript. Las pruebas de backend incluyen `api/tests/test_rls.py`; el guion indica una prueba específica de aislamiento. Pasar verificaciones automáticas no demuestra funcionamiento en navegador o despliegue.
+La compilación incluye el chequeo TypeScript. Las pruebas de backend incluyen `api/tests/test_rls.py`; el guion indica una prueba específica de aislamiento.
 
 ## Próximos pasos
 

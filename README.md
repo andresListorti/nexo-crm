@@ -2,9 +2,9 @@
 
 [Español](README.es.md)
 
-**Status: v1.0 documentation**
+**Status: v1.0**
 
-English/Spanish CRM for professional services, with configurable insurance, legal intake and job-search packs. The source includes a React SPA, FastAPI API and PostgreSQL 16 with tenant isolation. Package version bumps and release integration are separate from this documentation change; Docker/browser operation is not certified by this guide.
+English/Spanish CRM for professional services, with configurable insurance, legal intake and job-search packs. The source includes a React SPA, FastAPI API and PostgreSQL 16 with tenant isolation.
 
 ## Features
 
@@ -78,7 +78,7 @@ npm test
 npm run build
 ```
 
-The build includes TypeScript checking. Backend tests include `api/tests/test_rls.py`; see the demo for a focused isolation test. Passing automated checks does not establish browser or deployment verification.
+The build includes TypeScript checking. Backend tests include `api/tests/test_rls.py`; see the demo for a focused isolation test.
 
 ## What's next
 
