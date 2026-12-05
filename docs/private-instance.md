@@ -38,8 +38,8 @@ Compose overrides when invoking Compose directly; the Python helper clears
 those overrides automatically for its own commands.
 
 ```sh
-docker compose --env-file PRIVATE/.env -f docker-compose.private.yml exec -T api python -m app.cli import-csv --tenant b16a9a35-881f-5c3b-bdc7-279d682a619a --file PRIVATE/applications.csv --dry-run
-docker compose --env-file PRIVATE/.env -f docker-compose.private.yml exec -T api python -m app.cli import-csv --tenant b16a9a35-881f-5c3b-bdc7-279d682a619a --file PRIVATE/applications.csv
+docker compose --env-file PRIVATE/.env -f docker-compose.private-instance.yml exec -T api python -m app.cli import-csv --tenant b16a9a35-881f-5c3b-bdc7-279d682a619a --file PRIVATE/applications.csv --dry-run
+docker compose --env-file PRIVATE/.env -f docker-compose.private-instance.yml exec -T api python -m app.cli import-csv --tenant b16a9a35-881f-5c3b-bdc7-279d682a619a --file PRIVATE/applications.csv
 ```
 
 The same CLI is available locally from `api/` when the process environment uses
@@ -83,7 +83,7 @@ This is a local dev instance with dev tokens, not a production deployment.
 Stop without deleting data:
 
 ```sh
-docker compose --env-file PRIVATE/.env -f docker-compose.private.yml down
+docker compose --env-file PRIVATE/.env -f docker-compose.private-instance.yml down
 ```
 
 Do not use `down -v` unless you intend to delete the private database and keys.

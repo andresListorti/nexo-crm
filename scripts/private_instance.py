@@ -95,15 +95,16 @@ def compose(*arguments: str) -> subprocess.CompletedProcess:
     if not path.is_file():
         raise ValueError("Run python scripts/private_instance.py init first")
     # Compose otherwise gives shell variables precedence over --env-file.
-    keys = {line.partition("=")[0] for line in
-            (ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
+    keys = {line.partition("=")[0].strip().upper() for line in
+            path.read_text(encoding="utf-8").splitlines()
             if line and not line.startswith("#")}
+    keys |= {"APP_ENV", "DATABASE_URL", "MIGRATION_DATABASE_URL", "CORS_ORIGINS", "DEV_KEYS_DIR"}
     env = {key: value for key, value in os.environ.items()
            if key.upper() not in keys and not key.upper().startswith(
                ("COMPOSE_", "NEXO_", "VITE_", "ANTHROPIC_", "AUTH0_"))}
     return subprocess.run([
         "docker", "compose", "--env-file", str(path),
-        "-f", str(ROOT / "docker-compose.private.yml"), *arguments,
+        "-f", str(ROOT / "docker-compose.private-instance.yml"), *arguments,
     ], cwd=ROOT, env=env, capture_output=True, text=True, check=True)
 
 

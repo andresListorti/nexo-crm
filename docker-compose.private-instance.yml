@@ -1,0 +1,58 @@
+name: nexo-private
+
+services:
+  db:
+    image: postgres:16
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${NEXO_POSTGRES_PASSWORD:?Run private_instance.py init}
+      NEXO_OWNER_PASSWORD: ${NEXO_OWNER_PASSWORD:?Run private_instance.py init}
+      NEXO_APP_PASSWORD: ${NEXO_APP_PASSWORD:?Run private_instance.py init}
+    volumes:
+      - nexo_private_pgdata:/var/lib/postgresql/data
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/01-init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    env_file:
+      - PRIVATE/.env
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: postgresql+psycopg://nexo_app:${NEXO_APP_PASSWORD:?Run private_instance.py init}@db:5432/nexo
+      MIGRATION_DATABASE_URL: postgresql+psycopg://nexo_owner:${NEXO_OWNER_PASSWORD:?Run private_instance.py init}@db:5432/nexo
+      DEV_KEYS_DIR: /srv/nexo/.dev-keys
+      CORS_ORIGINS: '["http://localhost:5174"]'
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - nexo_private_devkeys:/srv/nexo/.dev-keys
+      - ./PRIVATE:/srv/nexo/PRIVATE:ro
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://localhost:8001
+        VITE_AUTH0_DOMAIN: ""
+        VITE_AUTH0_CLIENT_ID: ""
+        VITE_AUTH0_AUDIENCE: ""
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:5174:8080"
+
+volumes:
+  nexo_private_pgdata:
+    name: nexo_private_pgdata
+  nexo_private_devkeys:
+    name: nexo_private_devkeys

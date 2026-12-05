@@ -27,12 +27,12 @@ def job_tenant(tenant_a):
 
 def rows():
     return [
-        dict(company="Example Alpha", role="Engineer", stage="applied", source="linkedin",
-             salary_range="100-120", remote="sí", applied_on="2026-12-01",
-             url="https://example.com/job", contact_name="Fictional Recruiter",
-             contact_email="recruiter@example.com", notes="Fictional note"),
-        dict(company="Example Beta", role="Analyst", stage="offer", remote="no"),
-        dict(company="Example Gamma", role="Developer", stage="rejected"),
+        {"company": "Example Alpha", "role": "Engineer", "stage": "applied", "source": "linkedin",
+             "salary_range": "100-120", "remote": "sí", "applied_on": "2026-12-01",
+             "url": "https://example.com/job", "contact_name": "Fictional Recruiter",
+             "contact_email": "recruiter@example.com", "notes": "Fictional note"},
+        {"company": "Example Beta", "role": "Analyst", "stage": "offer", "remote": "no"},
+        {"company": "Example Gamma", "role": "Developer", "stage": "rejected"},
     ]
 
 
@@ -80,11 +80,11 @@ def test_bad_rows_continue_and_case_insensitive_duplicates(job_tenant):
     from app.imports.job_csv import import_job_csv
 
     data = [rows()[0],
-            dict(company="example alpha", role="engineer", stage="saved"),
-            dict(company="Invalid Stage", role="Engineer", stage="unknown"),
-            dict(company="Missing Role", role=" ", stage="saved"),
-            dict(company="Invalid URL", role="Engineer", stage="saved", url="javascript:alert(1)"),
-            rows()[1], dict(company="EXAMPLE ALPHA", role="Manager", stage="saved")]
+            {"company": "example alpha", "role": "engineer", "stage": "saved"},
+            {"company": "Invalid Stage", "role": "Engineer", "stage": "unknown"},
+            {"company": "Missing Role", "role": " ", "stage": "saved"},
+            {"company": "Invalid URL", "role": "Engineer", "stage": "saved", "url": "javascript:alert(1)"},
+            rows()[1], {"company": "EXAMPLE ALPHA", "role": "Manager", "stage": "saved"}]
     with tenant_session(job_tenant) as session:
         report = import_job_csv(session, job_tenant, data, False)
         assert (report.created_companies, report.created_contacts, report.created_deals) == (2, 3, 3)
@@ -122,7 +122,7 @@ def write_csv(path, data, encoding="utf-8-sig"):
 @pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
 def test_cli_output_contains_only_counts_and_safe_reasons(job_tenant, auth_settings, tmp_path, encoding):
     path = tmp_path / "input.csv"
-    write_csv(path, rows() + [dict(company="Private Value", role="", stage="saved")], encoding)
+    write_csv(path, rows() + [{"company": "Private Value", "role": "", "stage": "saved"}], encoding)
     result = run_cli("import-csv", "--tenant", str(job_tenant), "--file", str(path),
                      settings=auth_settings)
     assert result.returncode == 0, result.stderr
@@ -234,7 +234,7 @@ def test_private_token_captured_to_file_and_compose_env_isolated(tmp_path, monke
     command, kwargs = calls[0]
     assert command[:2] == ["docker", "compose"]
     assert command[command.index("--env-file") + 1] == str(tmp_path / "PRIVATE/.env")
-    assert command[command.index("-f") + 1] == str(tmp_path / "docker-compose.private.yml")
+    assert command[command.index("-f") + 1] == str(tmp_path / "docker-compose.private-instance.yml")
     assert "DATABASE_URL" not in kwargs["env"]
     assert "COMPOSE_ENV_FILES" not in kwargs["env"]
     assert kwargs["capture_output"] is True
@@ -245,7 +245,7 @@ def test_private_compose_standalone_and_isolated():
     import yaml
 
     root = Path(__file__).resolve().parents[2]
-    config = yaml.safe_load((root / "docker-compose.private.yml").read_text())
+    config = yaml.safe_load((root / "docker-compose.private-instance.yml").read_text())
     assert config["name"] == "nexo-private"
     services = config["services"]
     assert services["db"]["ports"] == ["127.0.0.1:5433:5432"]
