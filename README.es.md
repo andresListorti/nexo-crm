@@ -108,6 +108,72 @@ para un contacto con consentimiento de llamada revocado: vas a ver
 jurídico. Esta es una guía local; no afirma que se haya verificado Docker ni el
 recorrido en el navegador.
 
+## Asistente de IA
+
+Ofrece resúmenes de contactos, borradores de seguimiento y puntajes de leads
+(0–100 con motivos). Generar guarda una sugerencia `proposed`; requiere revisión
+humana y aceptación explícita antes de guardarse como actividad de tipo nota.
+No envía mensajes al contacto. Rechazar no crea una actividad.
+
+Todos los endpoints requieren `ai:use`; aceptar y rechazar también requieren
+`contacts:write`. El seguimiento exige consentimiento vigente `granted` para
+`email`, `sms` o `call`: si falta, devuelve 409. Se comprueba otra vez al aceptar;
+si se revocó, devuelve 409. Una sugerencia ya decidida tampoco puede volver a
+aceptarse o rechazarse (409).
+
+Sin clave funciona Fake, determinista y sin conexión. `APP_ENV=test` siempre
+usa Fake, incluso con clave. Para habilitar Claude fuera de tests, configurá tu
+propio `.env`, ignorado por Git, con estos placeholders y valores por defecto:
+
+```dotenv
+ANTHROPIC_API_KEY=<your-own-anthropic-api-key>
+AI_MODEL=claude-haiku-5-5
+AI_MAX_CALLS_PER_DAY=200
+```
+
+Claude requiere autorización de gasto y consume tus tokens. Nunca subas la clave
+a Git ni al frontend. El límite cuenta generaciones guardadas por tenant desde
+medianoche UTC; al alcanzarlo devuelve 429 (`AI daily limit reached`). Un fallo
+del proveedor devuelve 502 (`AI provider unavailable`).
+
+Se envían nombre y apellido, idioma preferido, nombre de empresa, clave del pack,
+campos personalizados, negocios (título, etapa traducida, monto, moneda y
+resultado) y las últimas 20 actividades (tipo, cuerpo y fecha). Se excluyen UUID,
+correo, teléfono y registros de consentimiento. Los campos personalizados y los
+cuerpos sí se incluyen: usá datos ficticios y evitá contenido sensible ahí.
+
+Desde una terminal POSIX, usá un token y contacto de demo local. Los valores son
+placeholders. Revisá el `output` antes de copiar el `id` devuelto y aceptarlo:
+
+```sh
+TOKEN='<your-demo-jwt>'
+CONTACT_ID='<your-demo-contact-uuid>'
+curl --fail -X POST "http://localhost:8000/api/v1/contacts/$CONTACT_ID/ai/summary" \
+  -H "Authorization: Bearer $TOKEN"
+# Revisá la respuesta antes de aceptar:
+SUGGESTION_ID='<returned-suggestion-uuid>'
+curl --fail -X POST "http://localhost:8000/api/v1/ai/suggestions/$SUGGESTION_ID/accept" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"edited_text": null}'
+```
+
+Aceptar devuelve `activity_id` de la nota. `edited_text` permite reemplazar el
+texto generado (máximo 4000 caracteres). Otros endpoints:
+`POST /api/v1/contacts/{id}/ai/score`,
+`POST /api/v1/contacts/{id}/ai/followup` con cuerpo
+`{"channel":"email","language":null}` (null usa el idioma del contacto),
+`GET /api/v1/contacts/{id}/ai/suggestions?status=proposed` y
+`POST /api/v1/ai/suggestions/{id}/reject`.
+
+Evaluaciones con el entorno Python configurado, desde `api/`:
+
+```sh
+cd api
+python scripts/run_evals.py --provider fake
+# Opcional: con tu clave y autorización de gasto; consume tus tokens:
+python scripts/run_evals.py --provider anthropic
+```
+
 ## Modelo de seguridad
 
 Controles previstos para la base (la integración y las pruebas siguen en curso):
@@ -134,11 +200,8 @@ Controles previstos para la base (la integración y las pruebas siguen en curso)
   historial y `pip-audit` para dependencias. No registres secretos ni datos
   personales en logs.
 
-La etapa posterior de IA prevé un proveedor falso determinista cuando no hay
-clave. Un proveedor real es opcional, usa una clave propia solo en el backend y
-requiere autorización expresa de gasto. Las sugerencias requieren revisión
-humana. La SPA prevista usa Auth0 Authorization Code + PKCE sin secreto de
-cliente en el frontend. IA y web son parte del roadmap, no prestaciones de v0.1.
+El asistente usa la configuración del backend descripta arriba. La SPA prevista
+usa Auth0 Authorization Code + PKCE sin secreto de cliente en el frontend.
 
 ## Verificación
 
@@ -163,7 +226,8 @@ el arranque de la aplicación completa.
 
 ## Roadmap
 
-Son metas de diseño, no versiones terminadas. Si hay demoras, se recorta en este
+El alcance de IA de v0.3 figura completado; las demás filas son metas
+de diseño. Si hay demoras, se recorta en este
 orden: pack jurídico, evaluaciones, pantalla de contactos y arrastrar/soltar
 (se reemplaza por un selector de etapa). Se mantiene la calidad del backend.
 
@@ -171,7 +235,7 @@ orden: pack jurídico, evaluaciones, pantalla de contactos y arrastrar/soltar
 |---|---|---|
 | 5 de diciembre | v0.1 | Base: Compose, migraciones, Auth0/JWT locales, tenants/empresas/contactos, pruebas RLS/BOLA, CI y demo en Swagger |
 | 6 de diciembre | v0.2 | Packs, negocios/pipeline, actividades, consentimiento, auditoría y datos de demo |
-| 7 de diciembre | v0.3 | IA falsa y Claude opcional, sugerencias y evaluaciones; inicio de web |
+| 7 de diciembre | v0.3 | **Completado (alcance IA):** Fake y Claude opcional, sugerencias y evaluaciones; web pendiente |
 | 8 de diciembre | v1.0 | Web EN/ES de tres pantallas, arquitectura/ADRs, guion de demo e instancia privada de búsqueda laboral |
 
 | Hito | Resultado previsto |
