@@ -2,17 +2,17 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react'
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react'
 import { ApiError, request } from '../api/client'
-export type Auth = { error?: unknown; status: 'loading' | 'signedOut' | 'signedIn'; getToken(): Promise<string>; signIn(devToken?: string): Promise<void>; signOut(): void; mode: 'auth0' | 'dev' }
+export type Auth = { error?: unknown; status: 'loading' | 'signedOut' | 'signedIn'; getToken(): Promise<string>; signIn(devToken?: string): Promise<void>; signOut(expired?: boolean): void; mode: 'auth0' | 'dev' }
 const Context = createContext<Auth | null>(null)
 export function useAuth(): Auth { const value = useContext(Context); if (!value) throw new Error('AuthProvider required'); return value }
 function DevProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Auth['status']>(() => sessionStorage.getItem('nexo.devToken') ? 'loading' : 'signedOut')
   const [error, setError] = useState<unknown>()
-  const signOut = useCallback(() => { sessionStorage.removeItem('nexo.devToken'); setError(new ApiError(401)); setStatus('signedOut') }, [])
+  const signOut = useCallback((expired = false) => { sessionStorage.removeItem('nexo.devToken'); setError(expired ? new ApiError(401) : undefined); setStatus('signedOut') }, [])
   const getToken = useCallback(async () => { const token = sessionStorage.getItem('nexo.devToken'); if (!token) throw new ApiError(401); return token }, [])
   const signIn = useCallback(async (token = '') => {
     try { await request(token.trim(), '/api/v1/me'); sessionStorage.setItem('nexo.devToken', token.trim()); setError(undefined); setStatus('signedIn') }
-    catch (error) { signOut(); setError(error); throw error }
+    catch (error) { signOut(true); setError(error); throw error }
   }, [signOut])
   useEffect(() => {
     const token = sessionStorage.getItem('nexo.devToken')

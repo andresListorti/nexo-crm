@@ -20,6 +20,6 @@ export function useApi() {
   const { getToken, signOut } = useAuth()
   return useCallback(async <T,>(path: string, init?: ApiInit): Promise<T> => {
     try { return await request<T>(await getToken(), path, init) }
-    catch (error) { if (error instanceof ApiError && error.status === 401) signOut(); throw error }
+    catch (error) { if (error instanceof ApiError && error.status === 401) signOut(true); throw error }
   }, [getToken, signOut])
 }
