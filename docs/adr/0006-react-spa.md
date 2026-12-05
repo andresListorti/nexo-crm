@@ -9,7 +9,7 @@ Specification section 4 selects approach A to show full-stack work while keeping
 
 ## Decision
 
-Select Vite, React and TypeScript with the Auth0 React SDK and an offline dev-token path. web/package.json records the installed stack. The v1.0 plan assigns TanStack Query for server state and i18next for language; web/src/App.tsx is still a scaffold at this snapshot. This ADR accepts the design, not completion of those screens.
+Select Vite, React and TypeScript with the Auth0 React SDK and an offline dev-token path. web/package.json records the installed stack. Server state goes through TanStack Query and strings through i18next (EN/ES).
 
 ## Consequences
 

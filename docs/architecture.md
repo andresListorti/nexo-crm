@@ -1,6 +1,6 @@
 # Nexo CRM architecture
 
-This describes the backend implemented at stage 1 of v1.0 and the selected frontend architecture. The API still identifies itself as v0.3.0; the web app is a scaffold at this snapshot, not a completed v1.0 release. Design authority: [specification](superpowers/specs/2026-12-05-nexo-crm-design.md), sections 4?5; delivery scope: [v1.0 plan](superpowers/plans/2026-12-08-v1.0-web-docs-private.md). Paths below are relative to the repository root.
+This document describes how Nexo CRM is built: a FastAPI modular monolith over PostgreSQL with row-level security, and a React single-page app. Design authority: [specification](superpowers/specs/2026-12-05-nexo-crm-design.md), sections 4–5; decisions are recorded in [`adr/`](adr/). Paths below are relative to the repository root.
 
 ## Context
 
@@ -68,7 +68,7 @@ A successful result is saved as proposed. Accept/reject additionally requires co
 
 Implemented controls include negative JWT verification, permission checks, repository isolation plus forced RLS, constrained Pydantic inputs, bounded bodies, CORS origin allowlist, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and API Cache-Control: no-store. Local dev tokens are rejected in prod; settings require nonempty, non-placeholder Auth0 domain/audience in prod. This is narrower than the specification's general goal of validating every production secret.
 
-Audit sanitization redacts recognized credential keys and bounds large values; it is not a general PII scrubber. Never log tokens, credentials or private contact content. `.github/workflows/ci.yml` runs backend lint/tests, pip-audit and gitleaks. Web audit/build CI and frontend token/rendering safeguards are v1.0 plan requirements, not verified completed controls at this snapshot. There is no claim of production deployment or legal compliance.
+Audit sanitization redacts recognized credential keys and bounds large values; it is not a general PII scrubber. Never log tokens, credentials or private contact content. `.github/workflows/ci.yml` runs backend lint/tests and pip-audit, the web lint/tests/build and `npm audit`, and gitleaks. The web keeps Auth0 tokens in memory and the demo dev token only in sessionStorage, and renders AI output and notes as plain text. There is no claim of production deployment or legal compliance.
 
 ## Testing and verification
 
