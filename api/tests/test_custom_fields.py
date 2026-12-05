@@ -2,8 +2,9 @@ from unittest.mock import Mock
 
 import pytest
 from fastapi import HTTPException
+from sqlalchemy import text
 
-from app.db import tenant_session
+from app.db import admin_session
 from app.packs.loader import get_pack
 from app.packs.models import FieldDef
 from app.tenancy.models import Tenant
@@ -83,7 +84,11 @@ def test_valid_custom_and_patch_without_custom(
 
 
 def test_each_tenant_uses_its_own_pack(client, user_a, user_b, auth, entity, monkeypatch):
-    with tenant_session(user_b.tenant_id) as session:
+    with admin_session() as session:
+        session.execute(
+            text("SELECT set_config('app.tenant_id', :tid, true)"),
+            {"tid": str(user_b.tenant_id)},
+        )
         session.get(Tenant, user_b.tenant_id).pack_key = "law_intake"
     custom = {"county": "Miami-Dade"}
     if entity == "companies":
