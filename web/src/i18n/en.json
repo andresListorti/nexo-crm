@@ -41,7 +41,56 @@
     "dragCancelled": "Drag cancelled."
   },
   "contacts": {
-    "title": "Contacts"
+    "title": "Contacts",
+    "search": "Search contacts",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "language": "Preferred language",
+    "languages": {
+      "en": "English",
+      "es": "Spanish"
+    },
+    "empty": "No contacts found.",
+    "previous": "Previous",
+    "next": "Next",
+    "range": "{{start}}–{{end}} of {{total}}",
+    "noValue": "Not provided",
+    "yes": "Yes",
+    "no": "No",
+    "deals": "Deals",
+    "noDeals": "No deals found.",
+    "loadMore": "Load more",
+    "channels": {
+      "email": "Email",
+      "sms": "SMS",
+      "call": "Call"
+    },
+    "consent": {
+      "title": "Consent",
+      "form": "Record consent",
+      "channel": "Channel",
+      "status": "Status",
+      "source": "Source",
+      "granted": "Granted",
+      "revoked": "Revoked",
+      "none": "No consent recorded",
+      "save": "Save consent"
+    },
+    "timeline": {
+      "title": "Timeline",
+      "empty": "No activity yet.",
+      "warning": "Consent warning",
+      "note": "Note",
+      "add": "Add note"
+    },
+    "activityTypes": {
+      "note": "Note",
+      "call": "Call",
+      "email": "Email",
+      "task": "Task",
+      "stage_change": "Stage change"
+    }
   },
   "contact": {
     "title": "Contact"
