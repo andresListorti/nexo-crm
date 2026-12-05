@@ -27,6 +27,8 @@
   overscroll-behavior-y:contain;
   scroll-snap-align:start;
   scrollbar-gutter:stable;
+  /* Quiet scrollbar so it does not read as a second tide gauge. */
+  scrollbar-color:color-mix(in srgb,var(--gulf) 22%,transparent) transparent;
   border-radius:var(--radius-panel);
   background:color-mix(in srgb,var(--gulf) 5%,var(--fog));
   transition:background-color 200ms ease;

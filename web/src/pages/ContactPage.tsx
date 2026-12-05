@@ -24,7 +24,10 @@ function ContactDeals({ contactId }: { contactId: string }) {
   return <section className="contacts-card" aria-label={t('contacts.deals')}><h2>{t('contacts.deals')}</h2>
     {deals.isPending && <p role="status">{t('common.loading')}</p>}
     {deals.error && <p role="alert">{errorMessage(deals.error, t)}</p>}
-    {deals.data && <>{deals.data.pages[0].total === 0 && <p>{t('contacts.noDeals')}</p>}<ul>{deals.data.pages.flatMap(page => page.items).map(deal => <li key={deal.id}>{deal.title} — {new Intl.NumberFormat(lang, { style: 'currency', currency: deal.currency }).format(deal.amount_cents / 100)}{pack.data?.pipeline.find(stage => stage.key === deal.stage_key) && <> — {pack.data.pipeline.find(stage => stage.key === deal.stage_key)?.label[lang]}</>}</li>)}</ul></>}
+    {deals.data && <>{deals.data.pages[0].total === 0 && <p>{t('contacts.noDeals')}</p>}<ul className="contact-deals">{deals.data.pages.flatMap(page => page.items).map(deal => <li key={deal.id}>
+      <span className="contact-deal-title">{deal.title}</span>
+      <span className="contact-deal-meta"><span className="contact-deal-amount">{new Intl.NumberFormat(lang, { style: 'currency', currency: deal.currency }).format(deal.amount_cents / 100)}</span>{pack.data?.pipeline.find(stage => stage.key === deal.stage_key)?.label[lang]}</span>
+    </li>)}</ul></>}
     {deals.hasNextPage && <button disabled={deals.isFetchingNextPage} onClick={() => void deals.fetchNextPage()}>{t('contacts.loadMore')}</button>}
   </section>
 }

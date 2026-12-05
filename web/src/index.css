@@ -23,11 +23,11 @@ th { font-size: var(--text-xs); font-weight: 700; }
 tbody tr:hover { background: color-mix(in srgb, var(--shallows) 20%, var(--sand)); }
 [role=alert] { color: var(--error-ink); border-inline-start: 3px solid var(--reef); padding: .6rem .85rem; background: var(--sand); border-radius: 0 var(--radius-input) var(--radius-input) 0; overflow-wrap: anywhere; }
 
-.shell { display: grid; grid-template-columns: 88px minmax(0, 1fr); min-height: 100svh; }
+.shell { display: grid; grid-template-columns: 96px minmax(0, 1fr); min-height: 100svh; }
 .shell-rail { position: sticky; top: 0; height: 100svh; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 3rem; padding: 2rem 0; background: var(--gulf); color: var(--light); }
 .shell-wordmark { writing-mode: vertical-rl; font: 900 44px/1 var(--font-display); color: var(--shallows); letter-spacing: -.01em; }
 .shell-rail nav { display: grid; width: 100%; gap: .75rem; }
-.shell-rail nav a { position: relative; display: grid; place-items: center; min-height: 52px; padding: .75rem .1rem; font-size: var(--text-xs); color: var(--light); text-decoration: none; overflow-wrap: anywhere; }
+.shell-rail nav a { position: relative; display: grid; place-items: center; min-height: 52px; padding: .75rem .1rem; font-size: 12px; letter-spacing: -.01em; text-align: center; color: var(--light); text-decoration: none; }
 .shell-rail nav a:hover { background: var(--gulf-2); }
 .shell-rail nav a.active { color: var(--shallows); background: var(--gulf-2); font-weight: 700; }
 .shell-rail nav a.active::before { content: ''; position: absolute; inset: .6rem auto .6rem 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--signal); }
@@ -35,7 +35,9 @@ tbody tr:hover { background: color-mix(in srgb, var(--shallows) 20%, var(--sand)
 .shell-toolbar button { font-size: var(--text-xs); min-height: 36px; padding: .35rem .85rem; border-color: transparent; }
 .shell-pack { padding-inline: .65rem; font-size: var(--text-xs); max-width: 18rem; overflow-wrap: anywhere; }
 .shell-main { grid-column: 2; grid-row: 1; min-width: 0; padding: 0 2rem 3rem; view-transition-name: main-content; }
-.shell-main > .contacts-page { max-width: 1100px; }
+/* The tide band spans the full main column; page content keeps its reading width. */
+.shell-main > .contacts-page { max-width: none; }
+:where(.shell-main > .contacts-page > :not(.page-header-band, .contact-layout)) { max-width: 1100px; }
 
 /* Contents lets the title stay sticky within the page, past the image band. */
 .page-header { display: contents; }
@@ -68,11 +70,12 @@ tbody tr:hover { background: color-mix(in srgb, var(--shallows) 20%, var(--sand)
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     .page-header-band::before { animation: tide-parallax linear both; animation-timeline: scroll(root); animation-range: 0px 350px; }
-    .page-title { position: sticky; top: 0; animation: title-compact linear both; animation-timeline: scroll(root); animation-range: 0px 160px; }
+    .page-title { position: sticky; top: 0; transform-origin: left top; padding-inline: .15em; animation: title-compact linear both; animation-timeline: scroll(root); animation-range: 0px 160px; }
   }
 }
 @keyframes tide-parallax { to { transform: translateY(140px); } }
-@keyframes title-compact { to { font-size: var(--text-xl); background: var(--fog); padding: .4rem .75rem; border-radius: 0 0 var(--radius-input) var(--radius-input); } }
+/* Transform and paint only: animating font-size or padding here changes the page height, which moves the scroll timeline and loops. */
+@keyframes title-compact { to { transform: scale(.42); background: var(--fog); border-radius: 0 0 var(--radius-tile) var(--radius-tile); } }
 @media (max-width: 819px) {
   .sign-in { grid-template-columns: 1fr; }
   .sign-in-hero { min-height: 40vh; }

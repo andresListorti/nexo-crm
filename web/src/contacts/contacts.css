@@ -1,4 +1,5 @@
-.contacts-page { max-width: 1100px; min-width: 0; }
+.contacts-page { min-width: 0; }
+.contact-layout { max-width: 1280px; }
 .contacts-page label { display: grid; gap: .4rem; font-weight: 600; }
 .contacts-page :is(input, select, textarea) { min-width: 0; min-height: 44px; padding: .65rem .85rem; border: 1px solid var(--gulf-2); border-radius: var(--radius-input); background: var(--sand); color: var(--gulf); }
 .contacts-search { max-width: 42rem; margin-block: .5rem 2rem; }
@@ -15,7 +16,7 @@
 tr:is(:hover, :focus-within) .contact-name-link::after { transform: scaleX(1); }
 .contacts-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 1.5rem 0; font-size: var(--text-xs); }
 .contact-page { position: relative; padding-top: 110px; }
-.contact-page::before { content: ''; position: absolute; inset: 0 0 auto; height: 140px; background: url('../assets/tide-band.webp') center / cover; mask-image: linear-gradient(to bottom, #000, transparent); pointer-events: none; }
+.contact-page::before { content: ''; position: absolute; inset: 0 -2rem auto; height: 140px; background: url('../assets/tide-band.webp') center / cover; mask-image: linear-gradient(to bottom, #000, transparent); pointer-events: none; }
 .contact-layout { display: grid; gap: 2rem; position: relative; }
 .contact-identity, .contact-history { min-width: 0; }
 .contact-identity .page-header-band { display: none; }
@@ -47,6 +48,12 @@ tr:is(:hover, :focus-within) .contact-name-link::after { transform: scaleX(1); }
 .contacts-timeline > li > span:first-child { font-weight: 700; }
 .contacts-timeline time { display: block; margin-top: .25rem; font-size: var(--text-xs); color: var(--gulf-2); }
 .contacts-note { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0; }
+.contact-deals { list-style: none; margin: 0; padding: 0; }
+.contact-deals li { display: grid; gap: .15rem; padding-block: .75rem; border-bottom: 1px solid var(--tile-border); }
+.contact-deals li:last-child { border-bottom: 0; }
+.contact-deal-title { font-weight: 600; }
+.contact-deal-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; font-size: var(--text-xs); color: var(--gulf-2); }
+.contact-deal-amount { font: 800 var(--text-lg)/1.1 var(--font-display); color: var(--gulf); }
 .contacts-warning { display: inline-block; margin-top: .5rem; padding: .2rem .6rem; color: var(--gulf); background: var(--signal); border-radius: var(--radius-pill); font-size: var(--text-xs); }
 @media (min-width: 1000px) {
   .contact-layout { grid-template-columns: 380px minmax(0, 1fr); align-items: start; }
@@ -59,6 +66,7 @@ tr:is(:hover, :focus-within) .contact-name-link::after { transform: scaleX(1); }
 }
 @keyframes timeline-enter { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
 @media (max-width: 719px) {
+  .contact-page::before { inset-inline: -1rem; }
   .contacts-card { padding: 1.1rem; }
   .contacts-page :is(th, td) { padding: .8rem; }
   .contacts-pagination { gap: .75rem; }

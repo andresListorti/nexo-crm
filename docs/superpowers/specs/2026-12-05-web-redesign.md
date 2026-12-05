@@ -39,7 +39,7 @@ Radius hierarchy: lanes and panels 20px, tiles 10px, inputs 8px, buttons fully r
 +------+-----------------------------------------------------------+
 ```
 
-- Rail (88px, `--gulf`): wordmark "Nexo" set vertically (writing-mode: vertical-rl, Big Shoulders 900, 44px, `--shallows`), nav links below with clear active state (signal bar on the left edge). Under 720px the rail becomes a top bar.
+- Rail (96px, `--gulf`): wordmark "Nexo" set vertically (writing-mode: vertical-rl, Big Shoulders 900, 44px, `--shallows`), nav links below with clear active state (signal bar on the left edge). Under 720px the rail becomes a top bar.
 - Header band: `web/src/assets/tide-band.webp` as a background, `mask-image` linear fade into `--fog`, title overlaps its lower edge.
 - Content left-aligned, max width none for the board (horizontal scroll with scroll-snap per lane), 1100px for contacts pages.
 
