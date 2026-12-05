@@ -7,6 +7,8 @@ from app.companies.repo import CompanyRepo
 from app.contacts.repo import ContactRepo
 from app.contacts.schemas import ContactCreate, ContactOut, ContactUpdate
 from app.http.pagination import Page, PageParams
+from app.packs.loader import CustomFieldError, get_pack, validate_custom
+from app.tenancy.models import Tenant
 
 
 class ContactService:
@@ -18,7 +20,23 @@ class ContactService:
         if company_id is not None and self.companies.get(company_id) is None:
             raise HTTPException(status_code=404, detail="Company not found")
 
+    def _validate_custom(self, custom: dict) -> dict:
+        tenant = self.repo.session.get(Tenant, self.repo.tenant_id)
+        if tenant is None:
+            raise HTTPException(status_code=404, detail="Tenant not found")
+        try:
+            return validate_custom(get_pack(tenant.pack_key), "contact", custom)
+        except CustomFieldError as error:
+            raise HTTPException(
+                status_code=422,
+                detail=[{
+                    "loc": ["body", "custom", error.field],
+                    "msg": error.message,
+                }],
+            ) from error
+
     def create(self, data: ContactCreate) -> ContactOut:
+        data.custom = self._validate_custom(data.custom)
         self._check_company(data.company_id)
         contact = self.repo.create(data)
         record(
@@ -50,6 +68,8 @@ class ContactService:
 
     def update(self, id: UUID, data: ContactUpdate) -> ContactOut:
         before = self.get(id).model_dump(mode="json")
+        if "custom" in data.model_fields_set:
+            data.custom = self._validate_custom(data.custom)
         if "company_id" in data.model_fields_set:
             self._check_company(data.company_id)
         contact = self.repo.update(id, data)

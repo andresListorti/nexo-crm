@@ -6,13 +6,31 @@ from app.audit.service import current_principal, record
 from app.companies.repo import CompanyRepo
 from app.companies.schemas import CompanyCreate, CompanyOut, CompanyUpdate
 from app.http.pagination import Page, PageParams
+from app.packs.loader import CustomFieldError, get_pack, validate_custom
+from app.tenancy.models import Tenant
 
 
 class CompanyService:
     def __init__(self, repo: CompanyRepo):
         self.repo = repo
 
+    def _validate_custom(self, custom: dict) -> dict:
+        tenant = self.repo.session.get(Tenant, self.repo.tenant_id)
+        if tenant is None:
+            raise HTTPException(status_code=404, detail="Tenant not found")
+        try:
+            return validate_custom(get_pack(tenant.pack_key), "company", custom)
+        except CustomFieldError as error:
+            raise HTTPException(
+                status_code=422,
+                detail=[{
+                    "loc": ["body", "custom", error.field],
+                    "msg": error.message,
+                }],
+            ) from error
+
     def create(self, data: CompanyCreate) -> CompanyOut:
+        data.custom = self._validate_custom(data.custom)
         company = self.repo.create(data)
         record(
             self.repo.session,
@@ -41,6 +59,8 @@ class CompanyService:
 
     def update(self, id: UUID, data: CompanyUpdate) -> CompanyOut:
         before = self.get(id).model_dump(mode="json")
+        if "custom" in data.model_fields_set:
+            data.custom = self._validate_custom(data.custom)
         company = self.repo.update(id, data)
         if company is None:
             raise HTTPException(status_code=404, detail="Company not found")
