@@ -102,6 +102,22 @@
     "title": "Historial"
   },
   "ai": {
-    "title": "Asistente de IA"
+    "title": "Asistente de IA",
+    "summarize": "Resumir",
+    "scoreLead": "Calificar prospecto",
+    "draftFollowup": "Redactar seguimiento",
+    "channel": "Canal de seguimiento",
+    "channels": { "email": "Correo electrónico", "sms": "SMS", "call": "Llamada" },
+    "kinds": { "summary": "Resumen", "score": "Calificación del prospecto", "followup": "Borrador de seguimiento" },
+    "followupBody": "Texto del seguimiento",
+    "reviewNote": "Sugerencia de IA: revisa antes de guardar",
+    "providerModel": "Proveedor: {{provider}} · Modelo: {{model}}",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "loading": "Cargando sugerencias de IA…",
+    "empty": "No hay sugerencias pendientes de revisión.",
+    "retry": "Reintentar cargar sugerencias",
+    "rateLimited": "Demasiadas solicitudes de IA. Intenta más tarde.",
+    "providerUnavailable": "El proveedor de IA no está disponible. Intenta más tarde."
   }
 }
