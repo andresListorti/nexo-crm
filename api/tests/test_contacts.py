@@ -35,7 +35,7 @@ def test_create_get_update_and_unlink(client, user_a, auth):
         email="ana@example.com",
         phone="+54 (11) 1234-5678",
         preferred_language="es",
-        custom={"demo": True},
+        custom={"county": "Miami-Dade"},
     )
     assert set(contact) == {
         "id",
@@ -53,7 +53,7 @@ def test_create_get_update_and_unlink(client, user_a, auth):
     assert contact["email"] == "ana@example.com"
     assert contact["phone"] == "+54 (11) 1234-5678"
     assert contact["preferred_language"] == "es"
-    assert contact["custom"] == {"demo": True}
+    assert contact["custom"] == {"county": "Miami-Dade"}
     path = f"{URL}/{contact['id']}"
     response = client.get(path, headers=headers)
     assert response.status_code == 200 and response.json() == contact
@@ -213,8 +213,8 @@ def test_invalid_query_422(client, user_a, auth, query):
         {"preferred_language": "fr"},
         {"preferred_language": None},
         {"custom": None},
-        {"custom": {"v": "x" * 16384}},
-        {"custom": {"v": "\u20ac" * 6000}},
+        {"custom": {"county": "x" * 16384}},
+        {"custom": {"county": "\u20ac" * 6000}},
         {"company_id": "invalid"},
     ],
 )
@@ -240,7 +240,8 @@ def test_defaults_and_boundaries(client, user_a, auth):
     contact = create_contact(client, headers)
     assert contact["preferred_language"] == "en" and contact["custom"] == {}
     assert all(contact[field] is None for field in ["company_id", "phone", "email"])
-    custom = {"v": "x" * (16384 - len(json.dumps({"v": ""})))}
+    custom = {"county": "x" * (16384 - len(json.dumps({"county": ""})))}
+    assert len(json.dumps(custom).encode()) == 16384
     contact = create_contact(
         client,
         headers,
@@ -250,6 +251,17 @@ def test_defaults_and_boundaries(client, user_a, auth):
         custom=custom,
     )
     assert contact["custom"] == custom
+    oversized = {"county": custom["county"] + "x"}
+    assert len(json.dumps(oversized).encode()) == 16385
+    for method, path, body in [
+        ("post", URL, {"first_name": "Ana", "last_name": "Demo"}),
+        ("patch", f"{URL}/{contact['id']}", {}),
+    ]:
+        response = getattr(client, method)(
+            path, headers=headers, json={**body, "custom": oversized}
+        )
+        assert response.status_code == 422
+        assert "16 KB" in response.json()["detail"][0]["msg"]
 
 
 def test_permissions(client, user_a, viewer_a, auth):

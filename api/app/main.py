@@ -36,9 +36,9 @@ def create_app(
     app.include_router(audit_router)
     app.include_router(packs_router)
 
-    # router slot: deals (replace this line with: from app.deals.router import router as deals_router; app.include_router(deals_router))
+    from app.deals.router import router as deals_router; app.include_router(deals_router)  # noqa: I001
 
-    # router slot: consent (replace this line with: from app.consent.router import router as consent_router; app.include_router(consent_router))
+    from app.consent.router import router as consent_router; app.include_router(consent_router)  # noqa: I001
 
     # router slot: activities (replace this line with: from app.activities.router import router as activities_router; app.include_router(activities_router))
 

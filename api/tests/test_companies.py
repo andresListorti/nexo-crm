@@ -1,4 +1,3 @@
-import json
 from uuid import uuid4
 
 import pytest
@@ -18,14 +17,14 @@ def create_company(client, headers, **values):
 def test_create_get_and_update(client, user_a, auth):
     headers = auth(user_a)
     company = create_company(
-        client, headers, website="https://acme.example/", custom={"sector": "demo"}
+        client, headers, website="https://acme.example/", custom={}
     )
     assert set(company) == {
         "id", "name", "website", "custom", "created_at", "updated_at"
     }
     assert company["name"] == "Acme"
     assert company["website"] == "https://acme.example/"
-    assert company["custom"] == {"sector": "demo"}
+    assert company["custom"] == {}
     assert company["created_at"] and company["updated_at"]
     path = f"{URL}/{company['id']}"
     assert client.get(path, headers=headers).json() == company
@@ -162,10 +161,9 @@ def test_invalid_input_422_on_create_and_update(client, user_a, auth, body):
 
 def test_input_size_boundaries_and_defaults(client, user_a, auth):
     headers = auth(user_a)
-    custom = {"value": "x" * (16384 - len(json.dumps({"value": ""})))}
-    assert len(json.dumps(custom).encode()) == 16384
-    company = create_company(client, headers, name="x" * 200, custom=custom)
-    assert company["custom"] == custom
+    # The custom JSON size boundary is exercised with contacts' county field.
+    company = create_company(client, headers, name="x" * 200, custom={})
+    assert company["custom"] == {}
     assert company["website"] is None
     default = create_company(client, headers)
     assert default["custom"] == {}
