@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${NEXO_POSTGRES_PASSWORD:?Set NEXO_POSTGRES_PASSWORD}
+      NEXO_OWNER_PASSWORD: ${NEXO_OWNER_PASSWORD:?Set NEXO_OWNER_PASSWORD}
+      NEXO_APP_PASSWORD: ${NEXO_APP_PASSWORD:?Set NEXO_APP_PASSWORD}
+    volumes:
+      - nexo_pgdata:/var/lib/postgresql/data
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/01-init-db.sh:ro
+
+volumes:
+  nexo_pgdata:

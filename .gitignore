@@ -9,6 +9,7 @@ PRIVATE/
 __pycache__/
 *.py[cod]
 .venv/
+.dev-keys/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
