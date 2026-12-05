@@ -40,23 +40,29 @@ export default function ContactPage() {
   if (contact.isPending) return <p role="status">{t('common.loading')}</p>
   if (contact.error) return <p role="alert">{errorMessage(contact.error, t)}</p>
   const data = contact.data
-  return <div className="contacts-page" key={id}>
-    <PageHeader title={`${data.first_name} ${data.last_name}`} />
-    <dl className="contacts-details">
-      <dt>{t('contacts.email')}</dt><dd>{data.email || t('contacts.noValue')}</dd>
-      <dt>{t('contacts.phone')}</dt><dd>{data.phone || t('contacts.noValue')}</dd>
-      <dt>{t('contacts.language')}</dt><dd>{t(`contacts.languages.${data.preferred_language}`)}</dd>
-      {pack.data?.fields.contact.map(field => {
-        const value = data.custom[field.key]
-        const date = field.type === 'date' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value) : null
-        const display = value == null ? t('contacts.noValue') : typeof value === 'boolean' ? t(value ? 'contacts.yes' : 'contacts.no') : date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(lang, { timeZone: 'UTC' }).format(date) : typeof value === 'object' ? JSON.stringify(value) : String(value)
-        return <div key={field.key}><dt>{field.label[lang]}</dt><dd>{display}</dd></div>
-      })}
-    </dl>
-    {pack.error && <p role="alert">{errorMessage(pack.error, t)}</p>}
-    <ContactDeals contactId={id} />
-    <ConsentCard contactId={id} />
-    <Timeline contactId={id} />
-    <AIPanel contactId={id} />
+  return <div className="contacts-page contact-page" key={id}>
+    <div className="contact-layout">
+      <div className="contact-identity">
+        <PageHeader title={`${data.first_name} ${data.last_name}`} />
+        <dl className="contacts-details">
+          <dt>{t('contacts.email')}</dt><dd>{data.email || t('contacts.noValue')}</dd>
+          <dt>{t('contacts.phone')}</dt><dd>{data.phone || t('contacts.noValue')}</dd>
+          <dt>{t('contacts.language')}</dt><dd>{t(`contacts.languages.${data.preferred_language}`)}</dd>
+          {pack.data?.fields.contact.map(field => {
+            const value = data.custom[field.key]
+            const date = field.type === 'date' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value) : null
+            const display = value == null ? t('contacts.noValue') : typeof value === 'boolean' ? t(value ? 'contacts.yes' : 'contacts.no') : date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(lang, { timeZone: 'UTC' }).format(date) : typeof value === 'object' ? JSON.stringify(value) : String(value)
+            return <div key={field.key}><dt>{field.label[lang]}</dt><dd>{display}</dd></div>
+          })}
+        </dl>
+        {pack.error && <p role="alert">{errorMessage(pack.error, t)}</p>}
+        <ContactDeals contactId={id} />
+        <ConsentCard contactId={id} />
+      </div>
+      <div className="contact-history">
+        <Timeline contactId={id} />
+        <AIPanel contactId={id} />
+      </div>
+    </div>
   </div>
 }

@@ -1,10 +1,26 @@
-.ai-panel { margin-block: 1.5rem; }
+.ai-panel { margin-block: 1.5rem; padding: 1.5rem; border-radius: var(--radius-panel); background: var(--gulf); color: var(--light); min-width: 0; }
+.ai-panel h2 { margin-block: 0 1.25rem; color: var(--shallows); }
 .ai-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
-.ai-panel label { display: grid; gap: .35rem; }
-.ai-panel select { padding: .6rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--surface); color: inherit; }
-.ai-suggestions { display: grid; gap: 1rem; margin-block: 1rem; }
-.ai-suggestion { min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); overflow-wrap: anywhere; }
-.ai-suggestion h3 { margin-top: 0; }
-.ai-review-note { font-weight: 600; }
+.ai-panel label { display: grid; gap: .4rem; font-weight: 600; }
+.ai-panel button { border: 1px solid var(--shallows); color: var(--shallows); }
+.ai-panel button:hover:not(:disabled) { background: var(--shallows); color: var(--gulf); }
+.ai-panel button:active:not(:disabled) { background: var(--light); color: var(--gulf); }
+.ai-panel.ai-panel :is(select, textarea) { padding: .65rem .85rem; border: 1px solid var(--shallows); border-radius: var(--radius-input); background: var(--gulf-2); color: var(--light); min-height: 44px; min-width: 0; }
+.ai-panel textarea { width: 100%; min-height: 10rem; resize: vertical; }
+.ai-panel :is(button, select, textarea):focus-visible { box-shadow: 0 0 0 2px var(--gulf); }
+.ai-panel button:disabled { opacity: 1; color: var(--light); border-color: var(--light); border-style: dashed; }
+.ai-suggestions { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.ai-suggestion { min-width: 0; padding: 1.25rem; border: 1px solid var(--shallows); border-radius: var(--radius-tile); background: var(--gulf-2); overflow-wrap: anywhere; }
+.ai-suggestion h3 { margin-block: 0 .75rem; font-size: var(--text-lg); }
+.ai-review-note { font-weight: 600; color: var(--shallows); font-size: var(--text-xs); }
 .ai-output { white-space: pre-wrap; }
-.ai-suggestion small { display: block; margin-block: .75rem; }
+.ai-suggestion small { white-space: pre-line; display: block; margin-block: 1.25rem; font-size: var(--text-xs); }
+.ai-score { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 800; letter-spacing: -.01em; line-height: 1; margin-block: 1.5rem; color: var(--shallows); }
+@media (prefers-reduced-motion: no-preference) {
+  .ai-suggestion[data-reveal="true"] { animation: suggestion-wipe 420ms ease-out both; }
+}
+@keyframes suggestion-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media (max-width: 719px) {
+  .ai-panel { padding: 1.1rem; }
+  .ai-suggestion { padding: 1rem; }
+}

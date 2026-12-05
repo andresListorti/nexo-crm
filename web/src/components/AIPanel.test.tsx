@@ -186,3 +186,14 @@ test('score renders score and reasons and switches language without reload', asy
   await i18n.changeLanguage('es')
   expect(await screen.findByRole('button', { name: 'Resumir' })).toBeInTheDocument()
 })
+
+
+test('only user-generated suggestions opt into the reveal animation and keep CSP-safe markup', async () => {
+  suggestions = [summary]
+  mount()
+  expect(await screen.findByRole('article', { name: 'Summary' })).toHaveAttribute('data-reveal', 'false')
+  await userEvent.click(screen.getByRole('button', { name: 'Score lead' }))
+  expect(await screen.findByText('82/100')).toBeInTheDocument()
+  expect(screen.getByText('82/100').closest('article')).toHaveAttribute('data-reveal', 'true')
+  expect(document.querySelector('.ai-panel [style]')).toBeNull()
+})
