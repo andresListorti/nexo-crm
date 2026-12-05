@@ -1,0 +1,20 @@
+.contacts-page { max-width: 72rem; }
+.contacts-page label { display: grid; gap: .4rem; }
+.contacts-page input, .contacts-page select { min-height: 2.5rem; padding: .4rem; border: 1px solid var(--border); border-radius: .3rem; background: var(--surface); color: inherit; }
+.contacts-search { max-width: 28rem; margin-bottom: 1rem; }
+.contacts-table-wrap { overflow-x: auto; }
+.contacts-page table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.contacts-page caption { text-align: left; font-weight: 600; padding: .75rem; }
+.contacts-page th, .contacts-page td { padding: .75rem; text-align: left; border-bottom: 1px solid var(--border); }
+.contacts-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 1rem 0; }
+.contacts-card { padding: 1.25rem; margin: 1.25rem 0; background: var(--surface); border: 1px solid var(--border); border-radius: .5rem; }
+.contacts-card h2 { margin-top: 0; }
+.contacts-card form { max-width: 32rem; margin-top: 1rem; }
+.contacts-details { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; }
+.contacts-details div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.contacts-details dt { font-weight: 600; }
+.contacts-details dd { margin: 0 1rem 0 0; overflow-wrap: anywhere; }
+.contacts-timeline { padding-left: 1.5rem; }
+.contacts-timeline li { padding: .75rem 0; border-bottom: 1px solid var(--border); }
+.contacts-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.contacts-warning { display: inline-block; margin-left: .75rem; padding: .15rem .4rem; color: #754600; background: #fff1cc; border-radius: .3rem; }

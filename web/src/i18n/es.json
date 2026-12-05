@@ -26,7 +26,56 @@
     "title": "Oportunidades"
   },
   "contacts": {
-    "title": "Contactos"
+    "title": "Contactos",
+    "search": "Buscar contactos",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "language": "Idioma preferido",
+    "languages": {
+      "en": "Inglés",
+      "es": "Español"
+    },
+    "empty": "No se encontraron contactos.",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "range": "{{start}}–{{end}} de {{total}}",
+    "noValue": "Sin datos",
+    "yes": "Sí",
+    "no": "No",
+    "deals": "Negocios",
+    "noDeals": "No se encontraron negocios.",
+    "loadMore": "Cargar más",
+    "channels": {
+      "email": "Correo electrónico",
+      "sms": "SMS",
+      "call": "Llamada"
+    },
+    "consent": {
+      "title": "Consentimiento",
+      "form": "Registrar consentimiento",
+      "channel": "Canal",
+      "status": "Estado",
+      "source": "Fuente",
+      "granted": "Otorgado",
+      "revoked": "Revocado",
+      "none": "Sin consentimiento registrado",
+      "save": "Guardar consentimiento"
+    },
+    "timeline": {
+      "title": "Historial",
+      "empty": "Todavía no hay actividad.",
+      "warning": "Advertencia de consentimiento",
+      "note": "Nota",
+      "add": "Agregar nota"
+    },
+    "activityTypes": {
+      "note": "Nota",
+      "call": "Llamada",
+      "email": "Correo electrónico",
+      "task": "Tarea",
+      "stage_change": "Cambio de etapa"
+    }
   },
   "contact": {
     "title": "Contacto"
