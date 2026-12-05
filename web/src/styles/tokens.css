@@ -1,0 +1,51 @@
+﻿:root {
+  color-scheme: light;
+  --gulf: #0B3D45;
+  --gulf-2: #13525C;
+  --shallows: #8FE0D3;
+  --fog: #E8EEEC;
+  --sand: #F6EEDC;
+  --signal: #FFB21A;
+  --reef: #E0503A;
+  --light: #F3FBF9;
+  /* Reef accent with a darker AA error text variant. */
+  --error-ink: #A52D1C;
+  --font-display: 'Big Shoulders Display Variable', sans-serif;
+  --font-ui: 'Hanken Grotesk Variable', sans-serif;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-md: 18px;
+  --text-lg: 24px;
+  --text-xl: 36px;
+  --text-2xl: 56px;
+  --text-3xl: 96px;
+  --radius-panel: 20px;
+  --radius-tile: 10px;
+  --radius-input: 8px;
+  --radius-pill: 999px;
+  --tile-border: rgb(11 61 69 / 12%);
+  --drag-shadow: 0 18px 40px rgb(11 61 69 / 28%);
+  /* Existing features consume these aliases during the staged redesign. */
+  --primary: var(--gulf);
+  --border: rgb(11 61 69 / 30%);
+  --surface: var(--sand);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--gulf);
+  background: var(--fog);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gulf-2) transparent;
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--gulf-2) transparent; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+/* Dark backing keeps signal focus distinguishable on light fields. */
+:is(a, button, input, textarea, select):focus-visible { box-shadow: 0 0 0 2px var(--gulf); }
+::selection { color: var(--gulf); background: var(--shallows); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
