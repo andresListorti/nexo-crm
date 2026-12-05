@@ -30,6 +30,8 @@ def parser() -> argparse.ArgumentParser:
     commands = root.add_subparsers(dest="command", required=True)
     keys = commands.add_parser("dev-keys", help="Generate local RSA signing keys")
     keys.add_argument("--force", action="store_true")
+    demo = commands.add_parser("seed-demo", help="Create fictional bilingual demo tenants")
+    demo.add_argument("--reset", action="store_true", help="Replace only the reserved demo tenants")
     tenant = commands.add_parser("create-tenant")
     tenant.add_argument("--name", required=True)
     tenant.add_argument("--pack", required=True)
@@ -47,6 +49,24 @@ def parser() -> argparse.ArgumentParser:
 
 def execute(args: argparse.Namespace) -> str:
     settings = get_settings()
+    if args.command == "seed-demo":
+        if settings.app_env == "prod":
+            raise ValueError("Development commands are disabled in prod")
+        from app.seed import DATASETS, admin_sub, seed_demo
+
+        # Validate signing keys before writing data; reuse the dev-token contract.
+        tokens = [
+            execute(argparse.Namespace(
+                command="dev-token", tenant=UUID(dataset.TENANT_ID),
+                sub=admin_sub(dataset), role="admin", minutes=60,
+            ))
+            for dataset in DATASETS
+        ]
+        seed_demo(reset=args.reset)
+        return "\n".join(
+            f"{dataset.NAME} [{dataset.TENANT_ID}]\nAdmin token: {token}"
+            for dataset, token in zip(DATASETS, tokens, strict=True)
+        )
     if args.command in {"dev-keys", "dev-token"} and settings.app_env == "prod":
         raise ValueError("Development commands are disabled in prod")
 

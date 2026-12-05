@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Estado: v0.1 - foundation **
+**Estado: v0.1 - foundation**
 
 Nexo es un CRM bilingüe (inglés/español) para pequeñas empresas de servicios
 profesionales de Estados Unidos, con una agencia de seguros de Florida como
@@ -66,6 +66,47 @@ El volumen de la base persiste al recrear contenedores. Las claves de desarrollo
 creadas dentro del contenedor de la API no persisten al recrearlo: volvé a
 generarlas y emití otro token. La inicialización de PostgreSQL corre solo con
 un volumen vacío; cambiar contraseñas en `.env` no cambia las de roles existentes.
+
+## Demo bilingüe (v0.2)
+
+Después de configurar la base local, aplicar las migraciones y generar las
+claves con `dev-keys` como se indica arriba, cargá los datos ficticios:
+
+```sh
+docker compose exec api python -m app.cli seed-demo
+# Opcional: reemplazá solo estos dos tenants demo y todos sus registros:
+docker compose exec api python -m app.cli seed-demo --reset
+```
+
+Si usás Python local, ejecutá `python -m app.cli seed-demo` desde `api/`.
+El comando necesita la URL de base del dueño y rechaza `APP_ENV=prod`, incluso
+con `--reset`. Guardá en privado los tokens de administrador que imprime:
+vencen a los 60 minutos. Volvé a ejecutarlo para obtener tokens nuevos. Sin
+`--reset`, los datos demo existentes no cambian, incluidos tus cambios de prueba.
+
+- **Sunshine Coast Insurance (Demo)**: Miami, `insurance_fl`, 30 contactos (15
+  prefieren español), 10 hogares ficticios, 20 negocios repartidos entre todas
+  las etapas del pack, aseguradoras y fechas de renovación realistas, historial
+  mixto de consentimiento y 40 actividades, con tareas pendientes y completadas.
+- **Ríos & Partners Law (Demo)**: `law_intake`, 8 contactos (4 prefieren español),
+  4 negocios que cubren todas las etapas, historial de consentimiento y 8 actividades.
+
+Cada tenant tiene un administrador y un agente. Las personas y los hogares son
+inventados y están marcados como demo; los correos y sitios de empresas usan
+`example.com`. Los nombres de aseguradoras son ilustrativos y no implican
+afiliación. El reset borra solo los datos de los tenants demo reservados,
+incluidos tus cambios de prueba y los historiales de auditoría y consentimiento.
+
+Abrí <http://localhost:8000/docs>, elegí **Authorize** y pegá un token de admin.
+Explorá `GET /api/v1/pack`, `GET /api/v1/contacts`, `GET /api/v1/deals` y
+`GET /api/v1/pipeline`. Mové un negocio con `POST /api/v1/deals/{id}/move`
+usando una etapa de su pack. Consultá el consentimiento en
+`GET /api/v1/contacts/{id}/consents`. Después de integrar Task 8, revisá
+`GET /api/v1/contacts/{id}/timeline` y `GET /api/v1/tasks`, y registrá una llamada
+para un contacto con consentimiento de llamada revocado: vas a ver
+`consent_warning: true`. Autorizate con el otro token para explorar el pack
+jurídico. Esta es una guía local; no afirma que se haya verificado Docker ni el
+recorrido en el navegador.
 
 ## Modelo de seguridad
 
