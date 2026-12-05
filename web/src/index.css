@@ -92,6 +92,6 @@ tbody tr:hover { background: color-mix(in srgb, var(--shallows) 20%, var(--sand)
   .shell-toolbar { position: relative; inset: auto; grid-row: 2; justify-content: flex-end; flex-wrap: wrap; border: 0; border-radius: 0; gap: .15rem; padding: .5rem 1rem; }
   .shell-pack { margin-right: auto; max-width: 100%; }
   .shell-main { grid-column: 1; grid-row: 3; padding: 0 1rem 2rem; }
-  .page-header-band { margin-inline: -1rem; }
-  .page-title { font-size: var(--text-2xl); margin-top: -44px; margin-bottom: 1.5rem; }
+  .page-header-band { height: 96px; margin-inline: -1rem; }
+  .page-title { font-size: var(--text-2xl); margin-top: -32px; margin-bottom: 1rem; }
 }

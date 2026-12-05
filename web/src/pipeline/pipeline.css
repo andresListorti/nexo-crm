@@ -224,9 +224,21 @@
     }
   }
 }
-@media (max-width:420px) {
+/* Phones: one lane per swipe with the next one peeking, and lane scroll
+   hands off to the page at its ends instead of trapping the finger. */
+@media (max-width:719px) {
+  .pipeline-board {
+    gap:12px;
+    margin-inline:-1rem;
+    padding-inline:1rem;
+    scroll-padding-inline:1rem;
+    scroll-snap-type:x mandatory;
+  }
   .pipeline-column {
-    flex-basis:min(300px,calc(100vw - 40px));
+    flex-basis:calc(100vw - 3.5rem);
+    max-height:calc(100dvh - 5rem);
+    overscroll-behavior-y:auto;
+    scroll-snap-stop:always;
   }
 }
 @media (prefers-reduced-motion:reduce) {
