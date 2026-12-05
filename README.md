@@ -104,6 +104,73 @@ a contact whose current call consent is revoked to see `consent_warning: true`.
 Authorize with the other token to explore the law pack. This section is a local
 walkthrough guide; it does not assert Docker or browser verification.
 
+## AI assist
+
+AI assist provides contact summaries, follow-up drafts and lead scores (0-100
+with reasons). Generation stores a suggestion as `proposed`; human review and
+explicit acceptance are required before saving it as a contact note activity.
+Nothing is sent to the contact. Rejecting a suggestion creates no activity.
+
+All AI endpoints require `ai:use`; accepting or rejecting also requires
+`contacts:write`. Follow-up drafts require current `granted` consent for the
+requested channel (`email`, `sms` or `call`), otherwise the API returns 409.
+Consent is checked again on acceptance; revoked consent returns 409. Accepting
+or rejecting a suggestion already decided also returns 409.
+
+Without a key, the deterministic Fake provider runs offline. `APP_ENV=test`
+always uses Fake, even with a key. To enable Claude outside tests, configure
+your own git-ignored `.env` (the key below is a placeholder, not a credential):
+
+```dotenv
+ANTHROPIC_API_KEY=<your-own-anthropic-api-key>
+AI_MODEL=claude-haiku-5-5
+AI_MAX_CALLS_PER_DAY=200
+```
+
+Enabling Claude requires your own spending authorization and uses your tokens.
+The daily cap counts stored generations per tenant from midnight UTC; reaching
+it returns 429 (`AI daily limit reached`). Provider failures return 502
+(`AI provider unavailable`). Keep the key backend-only and never commit it.
+
+Provider context contains first/last name, preferred language, company name,
+pack key, custom fields, deals (title, localized stage, amount, currency and
+outcome), and the latest 20 activities (type, body and timestamp). UUIDs, email,
+phone and consent records are excluded. Custom fields and activity bodies are
+included: use invented demo data and avoid sensitive content there too.
+
+Using a local demo token and contact UUID, generate a summary, review its
+`output`, then copy its suggestion `id` to accept it. Values below are
+placeholders; run in a POSIX shell:
+
+```sh
+TOKEN='<your-demo-jwt>'
+CONTACT_ID='<your-demo-contact-uuid>'
+curl --fail -X POST "http://localhost:8000/api/v1/contacts/$CONTACT_ID/ai/summary" \
+  -H "Authorization: Bearer $TOKEN"
+# Review the response before accepting:
+SUGGESTION_ID='<returned-suggestion-uuid>'
+curl --fail -X POST "http://localhost:8000/api/v1/ai/suggestions/$SUGGESTION_ID/accept" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"edited_text": null}'
+```
+
+Acceptance returns the saved note's `activity_id`; `edited_text` optionally
+replaces the generated text (maximum 4000 characters). Other endpoints are
+`POST /api/v1/contacts/{id}/ai/score`,
+`POST /api/v1/contacts/{id}/ai/followup` (body
+`{"channel":"email","language":null}`; null uses the contact's language),
+`GET /api/v1/contacts/{id}/ai/suggestions?status=proposed`, and
+`POST /api/v1/ai/suggestions/{id}/reject`.
+
+Run evals from `api/` using the configured Python environment:
+
+```sh
+cd api
+python scripts/run_evals.py --provider fake
+# Optional, only with your own key and spending authorization; spends your tokens:
+python scripts/run_evals.py --provider anthropic
+```
+
 ## Security model
 
 The foundation's target controls (integration and tests are still in progress):
@@ -127,11 +194,8 @@ The foundation's target controls (integration and tests are still in progress):
   placeholder configuration is committed. Gitleaks scans history in CI, and
   `pip-audit` checks backend dependencies. Secrets and PII must not be logged.
 
-The design's later AI milestone uses a deterministic fake provider without a
-key; a real provider is optional, uses the installer's backend-only key, and
-requires explicit spending authorization. Human review precedes use of AI
-suggestions. The planned SPA uses Auth0 Authorization Code + PKCE without a
-frontend client secret. These AI/UI features are roadmap items, not v0.1 claims.
+AI assist uses the backend-only configuration described above. The planned SPA
+uses Auth0 Authorization Code + PKCE without a frontend client secret.
 
 ## Verification
 
@@ -157,7 +221,8 @@ containers or prove that the complete application starts.
 
 ## Roadmap
 
-These are design targets, not completed releases. Backend quality stays in scope
+The v0.3 AI scope is marked done below; other rows remain design
+targets. Backend quality stays in scope
 if scheduling slips; cuts are ordered: law pack, eval set, contacts-list screen,
 then drag-and-drop (use a stage dropdown).
 
@@ -165,7 +230,7 @@ then drag-and-drop (use a stage dropdown).
 |---|---|---|
 | Dec 5 | v0.1 | Foundation: Compose, migrations, Auth0/dev tokens, tenants/companies/contacts, RLS/BOLA tests, CI, Swagger demo |
 | Dec 6 | v0.2 | Packs, deals/pipeline, activities, consent, audit log, seed data |
-| Dec 7 | v0.3 | AI assist (fake + optional Claude), suggestions workflow, evals; start web |
+| Dec 7 | v0.3 | **Done (AI scope):** AI assist (Fake + optional Claude), suggestions workflow, evals; web remains planned |
 | Dec 8 | v1.0 | Three-screen EN/ES web UI, architecture/ADRs, demo script, private job-search instance |
 
 | Milestone | Planned outcome |
