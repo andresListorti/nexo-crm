@@ -125,6 +125,7 @@ def test_service_writes_unit(entity, monkeypatch):
     now = datetime.now(UTC)
     row = SimpleNamespace(id=uuid4(), created_at=now, updated_at=now, **values)
     repo = Mock(session=Mock(), tenant_id=actor.tenant_id)
+    repo.session.get.return_value = SimpleNamespace(pack_key="insurance_fl")
     repo.create.return_value = row
     repo.get.return_value = row
 
