@@ -249,9 +249,9 @@ def test_roles_and_tenant_filter(client, user_a, user_b, viewer_a, auth):
 
 
 def test_record_transaction_and_truncation(tenant_a, user_a):
-    from app.audit.models import AuditEntry
     from sqlalchemy import select
 
+    from app.audit.models import AuditEntry
     from app.audit.service import record
     from app.db import tenant_session
 
