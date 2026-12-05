@@ -1,0 +1,4 @@
+company,role,stage,source,salary_range,remote,applied_on,url,contact_name,contact_email,notes
+Example Alpha (Fictional),Backend Engineer,applied,company_site,100000-120000,true,2026-12-01,https://example.com/jobs/alpha,Fictional Recruiter,recruiter@example.com,Fictional application for demonstration
+Example Beta (Fictional),Data Analyst,screening,referral,90000-110000,yes,2026-12-02,https://example.com/jobs/beta,,,Fictional screening call pending
+Example Gamma (Fictional),Platform Engineer,saved,job_board,,no,,https://example.com/jobs/gamma,,,Fictional saved opportunity

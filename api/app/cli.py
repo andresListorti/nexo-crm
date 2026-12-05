@@ -3,6 +3,7 @@
 import argparse
 import os
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import jwt
@@ -14,7 +15,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.auth.roles import ROLE_PERMISSIONS
 from app.auth.tokens import DEV_AUDIENCE, DEV_ISSUER, TENANT_CLAIM
 from app.config import get_settings
-from app.db import admin_session
+from app.db import admin_session, tenant_session
 from app.tenancy.models import Tenant, User
 
 
@@ -32,6 +33,10 @@ def parser() -> argparse.ArgumentParser:
     keys.add_argument("--force", action="store_true")
     demo = commands.add_parser("seed-demo", help="Create fictional bilingual demo tenants")
     demo.add_argument("--reset", action="store_true", help="Replace only the reserved demo tenants")
+    csv_import = commands.add_parser("import-csv", help="Import job-search applications")
+    csv_import.add_argument("--tenant", type=UUID, required=True)
+    csv_import.add_argument("--file", type=Path, required=True)
+    csv_import.add_argument("--dry-run", action="store_true")
     tenant = commands.add_parser("create-tenant")
     tenant.add_argument("--name", required=True)
     tenant.add_argument("--pack", required=True)
@@ -49,6 +54,18 @@ def parser() -> argparse.ArgumentParser:
 
 def execute(args: argparse.Namespace) -> str:
     settings = get_settings()
+    if args.command == "import-csv":
+        from app.imports.job_csv import import_job_csv, read_job_csv
+
+        rows = read_job_csv(args.file)
+        with tenant_session(args.tenant) as session:
+            report = import_job_csv(session, args.tenant, rows, args.dry_run)
+        return "\n".join([
+            f"created_companies: {report.created_companies}",
+            f"created_contacts: {report.created_contacts}",
+            f"created_deals: {report.created_deals}",
+            *(f"row {number}: {reason}" for number, reason in report.skipped),
+        ])
     if args.command == "seed-demo":
         if settings.app_env == "prod":
             raise ValueError("Development commands are disabled in prod")
