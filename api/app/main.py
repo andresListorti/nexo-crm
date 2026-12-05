@@ -42,6 +42,8 @@ def create_app(
 
     from app.activities.router import router as activities_router; app.include_router(activities_router)  # noqa: I001
 
+    # router slot: ai
+
     # Last added runs first: headers and CORS also cover 413/429 responses.
     app.add_middleware(BodySizeLimitMiddleware)
     app.add_middleware(
