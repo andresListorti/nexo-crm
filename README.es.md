@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Estado: v0.1 - foundation (in progress)**
+**Estado: v0.1 - foundation **
 
 Nexo es un CRM bilingüe (inglés/español) para pequeñas empresas de servicios
 profesionales de Estados Unidos, con una agencia de seguros de Florida como

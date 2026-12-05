@@ -2,7 +2,7 @@
 
 [Español rioplatense](README.es.md)
 
-**Status: v0.1 - foundation (in progress)**
+**Status: v0.1 - foundation**
 
 Nexo is an English/Spanish CRM for small US professional-services businesses,
 demonstrated as a Florida insurance agency. It is a portfolio project for AI-native

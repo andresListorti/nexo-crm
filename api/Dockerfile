@@ -11,4 +11,4 @@ USER nexo
 EXPOSE 8000
 
 # Only the migration process receives the owner URL as DATABASE_URL.
-CMD ["sh", "-c", ": \"${MIGRATION_DATABASE_URL:?Set MIGRATION_DATABASE_URL}\"; DATABASE_URL=\"$MIGRATION_DATABASE_URL\" alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", ": \"${MIGRATION_DATABASE_URL:?Set MIGRATION_DATABASE_URL}\"; DATABASE_URL=\"$MIGRATION_DATABASE_URL\" alembic upgrade head && exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"]

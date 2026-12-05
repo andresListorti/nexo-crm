@@ -21,7 +21,11 @@ def create_app(
     *,
     rate_limit_clock: Callable[[], float] = monotonic,
 ) -> FastAPI:
-    app = FastAPI()
+    app = FastAPI(
+        title="Nexo CRM API",
+        version="0.1.0",
+        description="Bilingual (EN/ES) multi-tenant CRM. Demo data only.",
+    )
     app.state.settings = settings if settings is not None else get_settings()
     settings = app.state.settings
     app.include_router(companies_router)
