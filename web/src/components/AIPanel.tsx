@@ -18,6 +18,7 @@ function AIContent({ contactId }: { contactId: string }) {
   const client = useQueryClient()
   const canWrite = useCan('contacts:write')
   const [channel, setChannel] = useState<Channel>('email')
+  const [generatedIds, setGeneratedIds] = useState<Set<string>>(() => new Set())
   const [actionError, setActionError] = useState<unknown>(null)
   const queryKey = ['ai', contactId, 'proposed']
   const suggestions = useQuery({
@@ -31,7 +32,10 @@ function AIContent({ contactId }: { contactId: string }) {
     }),
     onMutate: () => setActionError(null),
     onError: setActionError,
-    onSuccess: () => client.invalidateQueries({ queryKey }),
+    onSuccess: (suggestion) => {
+      setGeneratedIds(ids => new Set(ids).add(suggestion.id))
+      return client.invalidateQueries({ queryKey })
+    },
   })
   const decide = useMutation({
     mutationFn: ({ id, accept, editedText }: { id: string; accept: boolean; editedText?: string }) =>
@@ -72,7 +76,7 @@ function AIContent({ contactId }: { contactId: string }) {
     {suggestions.data?.length === 0 && <p>{t('ai.empty')}</p>}
     <div className="ai-suggestions">
       {suggestions.data?.map((suggestion) => <SuggestionCard key={suggestion.id}
-        suggestion={suggestion} canWrite={canWrite} pending={decide.isPending}
+        suggestion={suggestion} reveal={generatedIds.has(suggestion.id)} canWrite={canWrite} pending={decide.isPending}
         onAccept={(editedText) => decide.mutate({ id: suggestion.id, accept: true, editedText })}
         onReject={() => decide.mutate({ id: suggestion.id, accept: false })} />)}
     </div>

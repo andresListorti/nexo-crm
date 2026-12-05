@@ -40,7 +40,7 @@ export default function ContactsPage() {
     {contacts.data && <>
       <div className="contacts-table-wrap"><table><caption>{t('contacts.title')}</caption><thead><tr>{['name', 'email', 'phone', 'language'].map(key => <th scope="col" key={key}>{t(`contacts.${key}`)}</th>)}</tr></thead>
         <tbody>{contacts.data.items.map(contact => <tr key={contact.id}>
-          <td><TransitionLink to={`/contacts/${contact.id}`}>{contact.first_name} {contact.last_name}</TransitionLink></td><td>{contact.email || t('contacts.noValue')}</td><td>{contact.phone || t('contacts.noValue')}</td><td>{t(`contacts.languages.${contact.preferred_language}`)}</td>
+          <td><TransitionLink className="contact-name-link" to={`/contacts/${contact.id}`}>{contact.first_name} {contact.last_name}</TransitionLink></td><td>{contact.email || t('contacts.noValue')}</td><td>{contact.phone || t('contacts.noValue')}</td><td>{t(`contacts.languages.${contact.preferred_language}`)}</td>
         </tr>)}</tbody></table></div>
       {contacts.data.items.length === 0 && <p>{t('contacts.empty')}</p>}
       <div className="contacts-pagination">

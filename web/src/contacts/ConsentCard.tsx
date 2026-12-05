@@ -20,7 +20,7 @@ export default function ConsentCard({ contactId }: { contactId: string }) {
     <h2>{t('contacts.consent.title')}</h2>
     {consents.isPending && <p role="status">{t('common.loading')}</p>}
     {consents.error && <p role="alert">{errorMessage(consents.error, t)}</p>}
-    {consents.data && <dl className="contacts-details">{channels.map(item => <div key={item}><dt>{t(`contacts.channels.${item}`)}</dt><dd>{t(`contacts.consent.${consents.data.current[item] || 'none'}`)}</dd></div>)}</dl>}
+    {consents.data && <dl className="contacts-details consent-statuses">{channels.map(item => <div key={item}><dt>{t(`contacts.channels.${item}`)}</dt><dd className="consent-chip" data-status={consents.data.current[item] || 'none'}>{t(`contacts.consent.${consents.data.current[item] || 'none'}`)}</dd></div>)}</dl>}
     {canWrite && <form aria-label={t('contacts.consent.form')} onSubmit={event => { event.preventDefault(); if (source.trim() && !save.isPending) save.mutate() }}>
       <label>{t('contacts.consent.channel')}<select value={channel} onChange={event => setChannel(event.target.value as Channel)}>{channels.map(item => <option key={item} value={item}>{t(`contacts.channels.${item}`)}</option>)}</select></label>
       <label>{t('contacts.consent.status')}<select value={status} onChange={event => setStatus(event.target.value as 'granted' | 'revoked')}><option value="granted">{t('contacts.consent.granted')}</option><option value="revoked">{t('contacts.consent.revoked')}</option></select></label>

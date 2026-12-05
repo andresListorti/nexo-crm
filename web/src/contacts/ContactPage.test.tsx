@@ -104,3 +104,17 @@ test('switching language refreshes pack labels and timeline dates', async () => 
   expect(screen.getByText('Older note').parentElement!.querySelector('time')!.textContent).not.toBe(before)
   expect(screen.getByLabelText('Canal')).toBeInTheDocument()
 })
+
+
+test('identity groups details and consent; timeline exposes activity markers without inline styles', async () => {
+  mount()
+  await screen.findByText('Older note')
+  const identity = screen.getByRole('heading', { name: 'Sample Contact' }).closest('.contact-identity')
+  expect(identity).not.toBeNull()
+  expect(identity).toContainElement(screen.getByText('Tester'))
+  expect(identity).toContainElement(screen.getByRole('region', { name: 'Consent' }))
+  const item = within(screen.getByRole('list', { name: 'Timeline' })).getAllByRole('listitem')[0]
+  expect(item).toHaveAttribute('data-activity-type', 'note')
+  expect(document.querySelectorAll('.consent-chip[data-status="none"]')).toHaveLength(3)
+  expect(document.querySelector('.contacts-page [style]')).toBeNull()
+})

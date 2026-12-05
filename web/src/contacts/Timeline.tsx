@@ -27,7 +27,7 @@ export default function Timeline({ contactId }: { contactId: string }) {
     {timeline.isPending && <p role="status">{t('common.loading')}</p>}
     {timeline.error && <p role="alert">{errorMessage(timeline.error, t)}</p>}
     {timeline.data && <>{activities.length === 0 && <p>{t('contacts.timeline.empty')}</p>}
-      <ol className="contacts-timeline" aria-label={t('contacts.timeline.title')}>{activities.map(activity => <li key={activity.id}>
+      <ol className="contacts-timeline" aria-label={t('contacts.timeline.title')}>{activities.map(activity => <li key={activity.id} data-activity-type={activity.type}>
         <span>{t(`contacts.activityTypes.${activity.type}`)}</span>{' '}<time dateTime={activity.created_at}>{new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(activity.created_at))}</time>
         {activity.consent_warning && <span className="contacts-warning">{t('contacts.timeline.warning')}</span>}
         <p className="contacts-note">{activity.body}</p>
