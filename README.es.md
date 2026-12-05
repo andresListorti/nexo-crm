@@ -2,241 +2,87 @@
 
 [English](README.md)
 
-**Estado: v0.1 - foundation**
+**Estado: documentación v1.0**
 
-Nexo es un CRM bilingüe (inglés/español) para pequeñas empresas de servicios
-profesionales de Estados Unidos, con una agencia de seguros de Florida como
-demo. Es un proyecto de portfolio para roles de ingeniería full-stack con IA,
-un núcleo reutilizable mediante packs configurables por rubro y la base de una
-instancia privada del dueño para su búsqueda laboral. Los datos privados reales
-nunca van en este repositorio.
+CRM en inglés y español para servicios profesionales, con packs configurables de seguros, admisión jurídica y búsqueda laboral. El código incluye una SPA React, API FastAPI y PostgreSQL 16 con aislamiento entre tenants. La actualización de versiones de paquetes y la integración de la entrega son tareas separadas; esta guía no certifica el funcionamiento en Docker o navegador.
 
-La base apunta a Python 3.13, FastAPI, PostgreSQL 16, SQLAlchemy, Alembic,
-Auth0/JWT de desarrollo y CRUD de empresas y contactos bajo `/api/v1`. Swagger
-es la interfaz de demo de v0.1. Esta rama prepara el contenedor y CI; las
-migraciones, CLI, autenticación, CRUD y defensas HTTP se integran por separado.
-Los comandos siguientes describen la base integrada, todavía en desarrollo.
-Acá no se verificaron el arranque con Docker, la demo completa ni CI en GitHub.
+## Funciones
 
-## Solo datos de demostración (Demo data only)
+- Pipeline con arrastrar y soltar y selector de etapa; etiquetas y moneda localizadas.
+- Contactos con búsqueda y paginación, detalle, negocios, historial de consentimiento y cronología.
+- Resúmenes, puntuación de leads y borradores de seguimiento con aceptación o rechazo humano. Aceptar guarda una nota; no envía mensajes.
+- Autenticación Auth0 o JWT de desarrollo, permisos por rol, RLS forzada en PostgreSQL y auditoría por tenant.
+- Datos ficticios bilingües e importación CSV para búsqueda laboral.
 
-Usá empresas, contactos e identidades inventadas. No subas credenciales,
-documentos de clientes, datos personales ni registros privados de búsqueda
-laboral. Esto no es un despliegue de producción ni una garantía de cumplimiento
-normativo.
+Usá solo datos ficticios. No subas credenciales, datos personales ni documentos de clientes. Esto no es un despliegue de producción ni una garantía de cumplimiento jurídico.
 
-## Inicio rápido (después de integrar la base)
+## Demo web local
 
-Necesitás Docker Engine con Compose v2. Ejecutá desde la raíz del repositorio
-en una terminal POSIX, por ejemplo Git Bash.
+Requiere Docker Engine y Compose v2. Los comandos usan una terminal POSIX (por ejemplo Git Bash), desde la raíz del repositorio.
 
 ```sh
 cp .env.example .env
 ```
 
-Editá `.env`: reemplazá todos los valores `change-me` por tu configuración local.
-Usá contraseñas hexadecimales aleatorias y distintas para
-`NEXO_POSTGRES_PASSWORD`, `NEXO_OWNER_PASSWORD` y `NEXO_APP_PASSWORD`; copiá las
-dos últimas en las URL de base correspondientes. Mantené `APP_ENV=dev` para la
-demo sin Auth0; producción requiere tu configuración de Auth0. Esta base no
-necesita una clave de IA. Compose cambia el host de las URL a `db` dentro del
-contenedor; los comandos Python locales usan las URL con `localhost` de `.env`.
+Reemplazá cada `change-me` de `.env`. Elegí contraseñas hexadecimales aleatorias y distintas para `NEXO_POSTGRES_PASSWORD`, `NEXO_OWNER_PASSWORD`, `NEXO_APP_PASSWORD`; copiá las dos últimas en `MIGRATION_DATABASE_URL` y `DATABASE_URL`. Mantené `APP_ENV=dev`, `ANTHROPIC_API_KEY=` y `VITE_AUTH0_DOMAIN=` para usar IA Fake determinista y evitar llamadas a APIs pagas. Conservá `CORS_ORIGINS=["http://localhost:5173"]` y `VITE_API_URL=http://localhost:8000`.
 
 ```sh
 docker compose up -d --build
 curl --fail http://localhost:8000/health
-# Resultado esperado después de integrar: {"status":"ok"}
-
 docker compose exec api python -m app.cli dev-keys
-docker compose exec api python -m app.cli create-tenant --name "Demo Insurance" --pack insurance_fl --locale en
-# Copiá el UUID del tenant que se imprimió:
-TENANT_ID='<printed-tenant-uuid>'
-docker compose exec api python -m app.cli add-user --tenant "$TENANT_ID" --sub demo-admin --email admin@example.com --role admin
-docker compose exec api python -m app.cli dev-token --tenant "$TENANT_ID" --sub demo-admin --role admin --minutes 60
-```
-
-Abrí <http://localhost:8000/docs>, elegí **Authorize** y pegá el JWT que imprimió
-la CLI. Creá y listá una empresa; después, un contacto vinculado a esa empresa.
-Estos comandos dan de alta la demo explícitamente; no se promete una carga
-automática de datos. La API espera el healthcheck de PostgreSQL, ejecuta
-`alembic upgrade head` con `MIGRATION_DATABASE_URL` y arranca Uvicorn en el puerto
-8000 con `DATABASE_URL` del rol de aplicación. El usuario del contenedor no es root.
-
-El volumen de la base persiste al recrear contenedores. Las claves de desarrollo
-creadas dentro del contenedor de la API no persisten al recrearlo: volvé a
-generarlas y emití otro token. La inicialización de PostgreSQL corre solo con
-un volumen vacío; cambiar contraseñas en `.env` no cambia las de roles existentes.
-
-## Demo bilingüe (v0.2)
-
-Después de configurar la base local, aplicar las migraciones y generar las
-claves con `dev-keys` como se indica arriba, cargá los datos ficticios:
-
-```sh
 docker compose exec api python -m app.cli seed-demo
-# Opcional: reemplazá solo estos dos tenants demo y todos sus registros:
-docker compose exec api python -m app.cli seed-demo --reset
+docker compose exec api python -m app.cli dev-token --tenant 6c4297af-a20d-522b-90e5-4209f076fc01 --sub 'demo|insurance_fl|admin' --role admin --minutes 60
 ```
 
-Si usás Python local, ejecutá `python -m app.cli seed-demo` desde `api/`.
-El comando necesita la URL de base del dueño y rechaza `APP_ENV=prod`, incluso
-con `--reset`. Guardá en privado los tokens de administrador que imprime:
-vencen a los 60 minutos. Volvé a ejecutarlo para obtener tokens nuevos. Sin
-`--reset`, los datos demo existentes no cambian, incluidos tus cambios de prueba.
+Generá las claves solo en la primera configuración; `dev-keys` rechaza sobrescribirlas. La carga crea dos tenants ficticios e imprime tokens de administrador. El último comando emite explícitamente un token nuevo de 60 minutos para el administrador demo de seguros. Tratá los tokens como credenciales; no los captures ni compartas.
 
-- **Sunshine Coast Insurance (Demo)**: Miami, `insurance_fl`, 30 contactos (15
-  prefieren español), 10 hogares ficticios, 20 negocios repartidos entre todas
-  las etapas del pack, aseguradoras y fechas de renovación realistas, historial
-  mixto de consentimiento y 40 actividades, con tareas pendientes y completadas.
-- **Ríos & Partners Law (Demo)**: `law_intake`, 8 contactos (4 prefieren español),
-  4 negocios que cubren todas las etapas, historial de consentimiento y 8 actividades.
+Abrí <http://localhost:5173>, pegá ese token en el formulario de ingreso demo y confirmá. `/api/v1/me` lo valida. Abrí Pipeline, después Contactos y el detalle de un contacto. `/` redirige a `/pipeline`; el detalle está en `/contacts/:id`. Swagger está en <http://localhost:8000/docs>: elegí **Authorize** y pegá el token.
 
-Cada tenant tiene un administrador y un agente. Las personas y los hogares son
-inventados y están marcados como demo; los correos y sitios de empresas usan
-`example.com`. Los nombres de aseguradoras son ilustrativos y no implican
-afiliación. El reset borra solo los datos de los tenants demo reservados,
-incluidos tus cambios de prueba y los historiales de auditoría y consentimiento.
+El token demo queda en `sessionStorage["nexo.devToken"]`; salir lo elimina. Solo el idioma queda en `localStorage["nexo.lang"]`. Un token vencido o inválido requiere ingresar otra vez. Compose publica PostgreSQL en 5432, API en 8000 y web en 5173 (puerto interno 8080). La base y las claves persisten en volúmenes nombrados. Cambiar contraseñas en `.env` no rota los roles existentes. El inicio de la API aplica migraciones antes de arrancar.
 
-Abrí <http://localhost:8000/docs>, elegí **Authorize** y pegá un token de admin.
-Explorá `GET /api/v1/pack`, `GET /api/v1/contacts`, `GET /api/v1/deals` y
-`GET /api/v1/pipeline`. Mové un negocio con `POST /api/v1/deals/{id}/move`
-usando una etapa de su pack. Consultá el consentimiento en
-`GET /api/v1/contacts/{id}/consents`. Después de integrar Task 8, revisá
-`GET /api/v1/contacts/{id}/timeline` y `GET /api/v1/tasks`, y registrá una llamada
-para un contacto con consentimiento de llamada revocado: vas a ver
-`consent_warning: true`. Autorizate con el otro token para explorar el pack
-jurídico. Esta es una guía local; no afirma que se haya verificado Docker ni el
-recorrido en el navegador.
+Repetir `seed-demo` conserva los cambios e imprime tokens nuevos. `seed-demo --reset` borra y recrea solo los dos tenants demo reservados, incluidos cambios, consentimientos y auditoría; usalo solo para reiniciar deliberadamente la demo.
 
-## Asistente de IA
+## Web con Auth0
 
-Ofrece resúmenes de contactos, borradores de seguimiento y puntajes de leads
-(0–100 con motivos). Generar guarda una sugerencia `proposed`; requiere revisión
-humana y aceptación explícita antes de guardarse como actividad de tipo nota.
-No envía mensajes al contacto. Rechazar no crea una actividad.
+Configurá una aplicación Single Page Application propia en Auth0 con Allowed Callback URLs, Allowed Logout URLs y Allowed Web Origins en `http://localhost:5173`. La SPA usa Authorization Code + PKCE y tokens en memoria, sin secreto de cliente en el frontend.
 
-Todos los endpoints requieren `ai:use`; aceptar y rechazar también requieren
-`contacts:write`. El seguimiento exige consentimiento vigente `granted` para
-`email`, `sms` o `call`: si falta, devuelve 409. Se comprueba otra vez al aceptar;
-si se revocó, devuelve 409. Una sugerencia ya decidida tampoco puede volver a
-aceptarse o rechazarse (409).
+Definí las variables públicas de compilación `VITE_AUTH0_DOMAIN`, `VITE_AUTH0_CLIENT_ID`, `VITE_AUTH0_AUDIENCE` y `VITE_API_URL` en `.env`. El dominio y la audiencia deben coincidir con `AUTH0_DOMAIN` y `AUTH0_AUDIENCE` del backend. Reconstruí con `docker compose up -d --build` al cambiarlas: Vite las incorpora en los archivos compilados. No pongas secretos en `VITE_*`.
 
-Sin clave funciona Fake, determinista y sin conexión. `APP_ENV=test` siempre
-usa Fake, incluso con clave. Para habilitar Claude fuera de tests, configurá tu
-propio `.env`, ignorado por Git, con estos placeholders y valores por defecto:
+Creá el tenant y su usuario con `create-tenant --name "Demo Insurance" --pack insurance_fl --locale en`, después `add-user --tenant <tenant-uuid> --sub <auth0-subject> --email <fictional-email> --role admin`, ambos precedidos por `docker compose exec api python -m app.cli`. Configurá el claim `https://nexo-crm.dev/tenant_id` y los `permissions` del access token para ese tenant y usuario. Un token firmado sin usuario correspondiente devuelve 403. No hay registro público ni cambio de tenant. `APP_ENV=prod` deshabilita comandos de desarrollo y exige configuración Auth0 válida; eso solo no constituye un procedimiento de despliegue a producción.
 
-```dotenv
-ANTHROPIC_API_KEY=<your-own-anthropic-api-key>
-AI_MODEL=claude-haiku-5-5
-AI_MAX_CALLS_PER_DAY=200
-```
+## IA y seguridad
 
-Claude requiere autorización de gasto y consume tus tokens. Nunca subas la clave
-a Git ni al frontend. El límite cuenta generaciones guardadas por tenant desde
-medianoche UTC; al alcanzarlo devuelve 429 (`AI daily limit reached`). Un fallo
-del proveedor devuelve 502 (`AI provider unavailable`).
+Los seguimientos requieren consentimiento vigente otorgado para `email`, `sms` o `call`; sin él, generar devuelve 409. Se verifica otra vez al aceptar. Las sugerencias quedan propuestas hasta revisarlas; aceptar crea una nota en la cronología, rechazar no crea actividad. Sin clave de backend se usa Fake; las pruebas siempre usan Fake. Un proveedor real requiere autorización de gasto separada. `AI_MODEL` y `AI_MAX_CALLS_PER_DAY` configuran el modelo y el límite diario por tenant (UTC); el límite devuelve 429 y los fallos del proveedor 502. Evitá contenido sensible en campos personalizados y actividades, que entran en el contexto de IA.
 
-Se envían nombre y apellido, idioma preferido, nombre de empresa, clave del pack,
-campos personalizados, negocios (título, etapa traducida, monto, moneda y
-resultado) y las últimas 20 actividades (tipo, cuerpo y fecha). Se excluyen UUID,
-correo, teléfono y registros de consentimiento. Los campos personalizados y los
-cuerpos sí se incluyen: usá datos ficticios y evitá contenido sensible ahí.
+El tenant del JWT determina `app.tenant_id` local a la transacción y la RLS forzada con un rol de base que no es dueño. Los recursos de otro tenant devuelven 404. Auditoría requiere `audit:read`; generar IA requiere `ai:use`, y aceptar/rechazar también `contacts:write`. Las defensas HTTP incluyen CORS, límites de solicitudes, encabezados de seguridad y limitación de frecuencia en memoria por proceso. La deuda conocida incluye transacciones abiertas durante llamadas de IA y creación del proveedor por solicitud.
 
-Desde una terminal POSIX, usá un token y contacto de demo local. Los valores son
-placeholders. Revisá el `output` antes de copiar el `id` devuelto y aceptarlo:
+## Documentación y verificación
+
+- [Arquitectura](docs/architecture.md) y [ADRs](docs/adr/).
+- [Configuración de instancia separada](docs/private-instance.md).
+- [Demo de cinco minutos](docs/demo-script.md) / [Guion en español](docs/demo-script.es.md).
+
+Con el entorno local configurado y una base descartable de pruebas, ejecutá desde la raíz:
 
 ```sh
-TOKEN='<your-demo-jwt>'
-CONTACT_ID='<your-demo-contact-uuid>'
-curl --fail -X POST "http://localhost:8000/api/v1/contacts/$CONTACT_ID/ai/summary" \
-  -H "Authorization: Bearer $TOKEN"
-# Revisá la respuesta antes de aceptar:
-SUGGESTION_ID='<returned-suggestion-uuid>'
-curl --fail -X POST "http://localhost:8000/api/v1/ai/suggestions/$SUGGESTION_ID/accept" \
-  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"edited_text": null}'
+python scripts/verify_worktree.py
 ```
 
-Aceptar devuelve `activity_id` de la nota. `edited_text` permite reemplazar el
-texto generado (máximo 4000 caracteres). Otros endpoints:
-`POST /api/v1/contacts/{id}/ai/score`,
-`POST /api/v1/contacts/{id}/ai/followup` con cuerpo
-`{"channel":"email","language":null}` (null usa el idioma del contacto),
-`GET /api/v1/contacts/{id}/ai/suggestions?status=proposed` y
-`POST /api/v1/ai/suggestions/{id}/reject`.
-
-Evaluaciones con el entorno Python configurado, desde `api/`:
+El helper espera `api/.venv`, `.env` local y dependencias web instaladas en el checkout principal. Ejecuta Ruff, pytest, lint web, pruebas y compilación. No apuntes las pruebas a datos reales. Para verificar la web por separado:
 
 ```sh
-cd api
-python scripts/run_evals.py --provider fake
-# Opcional: con tu clave y autorización de gasto; consume tus tokens:
-python scripts/run_evals.py --provider anthropic
+cd web
+npm run typecheck
+npm run lint
+npm test
+npm run build
 ```
 
-## Modelo de seguridad
+La compilación incluye el chequeo TypeScript. Las pruebas de backend incluyen `api/tests/test_rls.py`; el guion indica una prueba específica de aislamiento. Pasar verificaciones automáticas no demuestra funcionamiento en navegador o despliegue.
 
-Controles previstos para la base (la integración y las pruebas siguen en curso):
+## Próximos pasos
 
-- JWT de Auth0 con RS256, validación de firma, emisor, audiencia y vencimiento,
-  y JWKS en caché. Los permisos salen de `permissions`; los roles son `admin`,
-  `agent` y `viewer`. El tenant sale únicamente del claim
-  `https://nexo-crm.dev/tenant_id`, nunca del cuerpo o URL del pedido.
-- Un operador da de alta tenants y usuarios. Un JWT válido necesita una fila
-  de `users` en ese tenant (si falta, 403); sin autenticación válida se devuelve
-  401 y el acceso a otro tenant devuelve 404. No hay registro público ni cambio
-  de tenant desde la aplicación.
-- Los repositorios filtran por tenant y PostgreSQL aplica Row-Level Security
-  forzada con `app.tenant_id` local a cada transacción. La aplicación usa un rol
-  que no es dueño, superusuario ni puede saltear RLS; la URL del dueño se reserva
-  para migraciones y comandos del operador. Los JWT RSA locales solo se aceptan
-  en dev/test; producción rechaza Auth0 ausente o con placeholders.
-- Las defensas HTTP incluyen límites de tamaño, CORS con orígenes permitidos,
-  headers de seguridad y límite de pedidos en memoria por proceso. El límite
-  con Redis está previsto para M2. La base incluye trabajo de pruebas BOLA/RLS,
-  JWT inválidos y permisos por rol.
-- Cada instalación aporta sus credenciales mediante `.env`, ignorado por Git;
-  solo se versiona configuración de ejemplo. CI incorpora Gitleaks sobre el
-  historial y `pip-audit` para dependencias. No registres secretos ni datos
-  personales en logs.
-
-El asistente usa la configuración del backend descripta arriba. La SPA prevista
-usa Auth0 Authorization Code + PKCE sin secreto de cliente en el frontend.
-
-## Verificación
-
-Con Python 3.13 y PostgreSQL local configurado (o el servicio `db` de Compose):
-
-```sh
-cd api
-python -m pip install -e ".[dev]"
-ruff check .
-# Exportá DATABASE_URL y MIGRATION_DATABASE_URL para nexo_test con los roles
-# de aplicación y dueño respectivamente; mantené APP_ENV=test.
-env -u NEXO_ENV_FILE pytest -q
-pip-audit
-```
-
-No apuntes las pruebas a datos privados o de producción. CI crea ambas bases
-y roles con el mismo SQL que `docker/init-db.sh` y credenciales descartables.
-No hay un verificador de tipos separado configurado. Desde la raíz podés correr
-`python -m unittest discover -s tests -v` (requiere PyYAML) para validar YAML y
-contratos de configuración. Esas pruebas no ejecutan contenedores ni demuestran
-el arranque de la aplicación completa.
-
-## Roadmap
-
-El alcance de IA de v0.3 figura completado; las demás filas son metas
-de diseño. Si hay demoras, se recorta en este
-orden: pack jurídico, evaluaciones, pantalla de contactos y arrastrar/soltar
-(se reemplaza por un selector de etapa). Se mantiene la calidad del backend.
-
-| Día previsto (2026) | Versión | Resultado previsto |
-|---|---|---|
-| 5 de diciembre | v0.1 | Base: Compose, migraciones, Auth0/JWT locales, tenants/empresas/contactos, pruebas RLS/BOLA, CI y demo en Swagger |
-| 6 de diciembre | v0.2 | Packs, negocios/pipeline, actividades, consentimiento, auditoría y datos de demo |
-| 7 de diciembre | v0.3 | **Completado (alcance IA):** Fake y Claude opcional, sugerencias y evaluaciones; web pendiente |
-| 8 de diciembre | v1.0 | Web EN/ES de tres pantallas, arquitectura/ADRs, guion de demo e instancia privada de búsqueda laboral |
+M2–M12 siguen siendo metas del roadmap, no promesas implementadas:
 
 | Hito | Resultado previsto |
 |---|---|
@@ -252,10 +98,4 @@ orden: pack jurídico, evaluaciones, pantalla de contactos y arrastrar/soltar
 | M11 | Carga, accesibilidad, revisión de seguridad, documentación de controles y evaluación de preparación HIPAA para un pack médico |
 | M12 | Notas de entrevistas, cadencias de seguimiento y analítica de postulaciones privadas |
 
-Cada hito posterior incluye pruebas, documentación y demo antes de empezar el
-siguiente. La instancia privada tendrá su propio `.env`, volumen, tenant e
-importación CSV; el dueño cargará los datos reales por separado. Consultá el
-[diseño](docs/superpowers/specs/2026-12-05-nexo-crm-design.md) y el
-[plan de la base](docs/superpowers/plans/2026-12-05-v0.1-foundation.md).
-
-Licencia MIT; mirá [LICENSE](LICENSE).
+Licencia MIT; ver [LICENSE](LICENSE).
