@@ -1,10 +1,14 @@
 import json
 import re
 import socket
+import tomllib
 from datetime import UTC, datetime
+from importlib.metadata import version
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from packaging.requirements import Requirement
 from pydantic import SecretStr, ValidationError
 
 from app.ai.deps import get_ai_provider
@@ -21,6 +25,18 @@ from app.ai.schemas import (
     SummaryOut,
 )
 from app.config import Settings
+
+
+def test_declared_sdk_dependency_allows_installed_version():
+    project = tomllib.loads(
+        (Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    )
+    requirement = next(
+        dependency
+        for entry in project["project"]["dependencies"]
+        if (dependency := Requirement(entry)).name == "anthropic"
+    )
+    assert version("anthropic") in requirement.specifier
 
 
 @pytest.fixture(autouse=True)
