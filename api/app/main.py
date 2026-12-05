@@ -1,10 +1,14 @@
 from collections.abc import Callable
 from time import monotonic
+from typing import Annotated
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
+from app.auth.deps import Principal, get_principal
+from app.companies.router import router as companies_router
 from app.config import Settings, get_settings
+from app.contacts.router import router as contacts_router
 from app.http.middleware import (
     BodySizeLimitMiddleware,
     RateLimitMiddleware,
@@ -20,6 +24,8 @@ def create_app(
     app = FastAPI()
     app.state.settings = settings if settings is not None else get_settings()
     settings = app.state.settings
+    app.include_router(companies_router)
+    app.include_router(contacts_router)
 
     # Last added runs first: headers and CORS also cover 413/429 responses.
     app.add_middleware(BodySizeLimitMiddleware)
@@ -39,5 +45,15 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/api/v1/me")
+    def me(principal: Annotated[Principal, Depends(get_principal)]) -> dict:
+        return {
+            "sub": principal.sub,
+            "user_id": str(principal.user_id),
+            "tenant_id": str(principal.tenant_id),
+            "role": principal.role,
+            "permissions": sorted(principal.permissions),
+        }
 
     return app
