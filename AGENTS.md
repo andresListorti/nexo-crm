@@ -93,7 +93,7 @@ The owner runs a local multi-agent harness ("Arnés") that launches agents in pa
 
 - Released: v0.1 foundation, v0.2 CRM core, v0.3 AI assist, **v1.0** web app + private instance + docs (tag `v1.0`, pushed). 464 backend tests, 41 web tests at v1.0.
 - In progress: UI redesign per `docs/superpowers/specs/2026-12-05-web-redesign.md` (tokens, shell, sign-in, view transitions, scroll-driven effects, pipeline tide gauges, contact page and AI panel). Images live in `web/src/assets/`; fonts are `@fontsource-variable/big-shoulders-display` and `@fontsource-variable/hanken-grotesk`.
-- Known debt: the DB transaction stays open during AI provider calls; the AI provider is built per request; the rate limiter is in-memory per process; drag-and-drop on the board was only verified through the keyboard/select path, not with a real mouse.
+- Known debt: the DB transaction stays open during AI provider calls; the AI provider is built per request; the rate limiter is in-memory per process. Board drag-and-drop was verified in Chrome with a mouse drag (both directions, persists after reload) and through the select path.
 - Next: finish and browser-verify the redesign, then roadmap M2 (spec §6.1), each milestone shipped whole (tests, docs, demo) before the next.
 
 ## 7. Pitfalls already paid for
