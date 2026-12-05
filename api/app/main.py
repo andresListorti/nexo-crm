@@ -6,6 +6,7 @@ from fastapi import Depends, FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
 from app.auth.deps import Principal, get_principal
+from app.companies.router import router as companies_router
 from app.config import Settings, get_settings
 from app.http.middleware import (
     BodySizeLimitMiddleware,
@@ -22,6 +23,7 @@ def create_app(
     app = FastAPI()
     app.state.settings = settings if settings is not None else get_settings()
     settings = app.state.settings
+    app.include_router(companies_router)
 
     # Last added runs first: headers and CORS also cover 413/429 responses.
     app.add_middleware(BodySizeLimitMiddleware)
