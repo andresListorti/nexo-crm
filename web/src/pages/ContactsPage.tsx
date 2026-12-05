@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import TransitionLink from '../layout/TransitionLink'
+import PageHeader from '../layout/PageHeader'
 import { useTranslation } from 'react-i18next'
 import { useApi } from '../api/client'
 import { errorMessage } from '../api/hooks'
@@ -31,14 +33,14 @@ export default function ContactsPage() {
   const contacts = useQuery({ queryKey: ['contacts', q, offset], queryFn: () => api<Page<Contact>>('/api/v1/contacts', { query: { q: q || undefined, limit: 25, offset } }), retry: false })
   const total = contacts.data?.total ?? 0
   return <section className="contacts-page">
-    <h1>{t('contacts.title')}</h1>
+    <PageHeader title={t('contacts.title')} />
     <SearchBox q={q} />
     {contacts.isPending && <p role="status">{t('common.loading')}</p>}
     {contacts.error && <p role="alert">{errorMessage(contacts.error, t)}</p>}
     {contacts.data && <>
       <div className="contacts-table-wrap"><table><caption>{t('contacts.title')}</caption><thead><tr>{['name', 'email', 'phone', 'language'].map(key => <th scope="col" key={key}>{t(`contacts.${key}`)}</th>)}</tr></thead>
         <tbody>{contacts.data.items.map(contact => <tr key={contact.id}>
-          <td><Link to={`/contacts/${contact.id}`}>{contact.first_name} {contact.last_name}</Link></td><td>{contact.email || t('contacts.noValue')}</td><td>{contact.phone || t('contacts.noValue')}</td><td>{t(`contacts.languages.${contact.preferred_language}`)}</td>
+          <td><TransitionLink to={`/contacts/${contact.id}`}>{contact.first_name} {contact.last_name}</TransitionLink></td><td>{contact.email || t('contacts.noValue')}</td><td>{contact.phone || t('contacts.noValue')}</td><td>{t(`contacts.languages.${contact.preferred_language}`)}</td>
         </tr>)}</tbody></table></div>
       {contacts.data.items.length === 0 && <p>{t('contacts.empty')}</p>}
       <div className="contacts-pagination">

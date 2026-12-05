@@ -7,6 +7,7 @@ export default defineConfig({
   cacheDir: '.cache/vite',
   server: { port: 5173, strictPort: true },
   test: {
+    fsModuleCachePath: '.cache/vitest',
     pool: 'threads',
     environment: 'jsdom',
     globals: false,
