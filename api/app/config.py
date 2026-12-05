@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     dev_keys_dir: Path = Path(".dev-keys")
     cors_origins: list[str] = ["http://localhost:5173"]
     anthropic_api_key: SecretStr | None = None
+    ai_model: str = "claude-haiku-5-5"
+    ai_max_calls_per_day: int = 200
+    ai_timeout_seconds: float = 30.0
     rate_limit_per_minute: int = 100
 
     @model_validator(mode="after")
