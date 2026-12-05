@@ -23,7 +23,22 @@
     "generic": "Something went wrong. Please try again."
   },
   "pipeline": {
-    "title": "Pipeline"
+    "title": "Pipeline",
+    "loading": "Loading pipeline...",
+    "viewContact": "View contact",
+    "expectedClose": "Expected close",
+    "won": "Won",
+    "lost": "Lost",
+    "moveTo": "Move to",
+    "drag": "Drag {{title}}",
+    "dragHandle": "Drag",
+    "dealCount_one": "{{count}} deal",
+    "dealCount_other": "{{count}} deals",
+    "empty": "No deals in this stage",
+    "dragInstructions": "Drag the handle to another stage, or use the Move to selector with the keyboard.",
+    "dragStarted": "Dragging deal.",
+    "dragEnded": "Drag finished.",
+    "dragCancelled": "Drag cancelled."
   },
   "contacts": {
     "title": "Contacts"

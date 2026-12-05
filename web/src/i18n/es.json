@@ -23,7 +23,22 @@
     "generic": "Ocurri? un error. Intenta nuevamente."
   },
   "pipeline": {
-    "title": "Oportunidades"
+    "title": "Oportunidades",
+    "loading": "Cargando oportunidades...",
+    "viewContact": "Ver contacto",
+    "expectedClose": "Cierre previsto",
+    "won": "Ganada",
+    "lost": "Perdida",
+    "moveTo": "Mover a",
+    "drag": "Arrastrar {{title}}",
+    "dragHandle": "Arrastrar",
+    "dealCount_one": "{{count}} oportunidad",
+    "dealCount_other": "{{count}} oportunidades",
+    "empty": "No hay oportunidades en esta etapa",
+    "dragInstructions": "Arrastra el control a otra etapa o usa el selector Mover a con el teclado.",
+    "dragStarted": "Arrastrando oportunidad.",
+    "dragEnded": "Movimiento finalizado.",
+    "dragCancelled": "Movimiento cancelado."
   },
   "contacts": {
     "title": "Contactos"
