@@ -1,0 +1,41 @@
+key: job_search
+name: {en: Job Search, es: Búsqueda laboral}
+pipeline:
+  - key: saved
+    label: {en: Saved, es: Guardado}
+    order: 0
+  - key: applied
+    label: {en: Applied, es: Postulado}
+    order: 1
+  - key: screening
+    label: {en: Screening, es: Preselección}
+    order: 2
+  - key: interview
+    label: {en: Interview, es: Entrevista}
+    order: 3
+  - key: offer
+    label: {en: Offer, es: Oferta}
+    order: 4
+    is_won: true
+  - key: rejected
+    label: {en: Rejected, es: Rechazado}
+    order: 5
+    is_lost: true
+fields:
+  company: []
+  contact: []
+  deal:
+    - key: role
+      type: string
+      label: {en: Role, es: Puesto}
+      required: true
+    - key: source
+      type: enum
+      label: {en: Source, es: Origen}
+      options: [linkedin, referral, company_site, job_board, other]
+    - key: salary_range
+      type: string
+      label: {en: Salary range, es: Rango salarial}
+    - key: remote
+      type: boolean
+      label: {en: Remote, es: Remoto}

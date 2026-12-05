@@ -1,0 +1,25 @@
+key: law_intake
+name: {en: Law Intake, es: Admisión jurídica}
+pipeline:
+  - key: inquiry
+    label: {en: Inquiry, es: Consulta inicial}
+    order: 0
+  - key: consult
+    label: {en: Consultation, es: Entrevista}
+    order: 1
+  - key: retained
+    label: {en: Retained, es: Contratado}
+    order: 2
+    is_won: true
+  - key: declined
+    label: {en: Declined, es: Rechazado}
+    order: 3
+    is_lost: true
+fields:
+  company: []
+  contact:
+    - key: practice_area
+      type: enum
+      label: {en: Practice area, es: Área de práctica}
+      options: [immigration, personal_injury, family, criminal]
+  deal: []
