@@ -2,6 +2,7 @@ from uuid import UUID
 
 from fastapi import HTTPException
 
+from app.audit.service import current_principal, record
 from app.companies.repo import CompanyRepo
 from app.contacts.repo import ContactRepo
 from app.contacts.schemas import ContactCreate, ContactOut, ContactUpdate
@@ -19,7 +20,16 @@ class ContactService:
 
     def create(self, data: ContactCreate) -> ContactOut:
         self._check_company(data.company_id)
-        return ContactOut.model_validate(self.repo.create(data))
+        contact = self.repo.create(data)
+        record(
+            self.repo.session,
+            current_principal(),
+            "create",
+            "contact",
+            contact.id,
+            data.model_dump(mode="json"),
+        )
+        return ContactOut.model_validate(contact)
 
     def get(self, id: UUID) -> ContactOut:
         contact = self.repo.get(id)
@@ -39,14 +49,36 @@ class ContactService:
         )
 
     def update(self, id: UUID, data: ContactUpdate) -> ContactOut:
-        self.get(id)
+        before = self.get(id).model_dump(mode="json")
         if "company_id" in data.model_fields_set:
             self._check_company(data.company_id)
         contact = self.repo.update(id, data)
         if contact is None:
             raise HTTPException(status_code=404, detail="Contact not found")
-        return ContactOut.model_validate(contact)
+        result = ContactOut.model_validate(contact)
+        after = result.model_dump(mode="json")
+        record(
+            self.repo.session,
+            current_principal(),
+            "update",
+            "contact",
+            id,
+            {
+                key: {"before": before[key], "after": after[key]}
+                for key in data.model_fields_set
+                if before[key] != after[key]
+            },
+        )
+        return result
 
     def soft_delete(self, id: UUID) -> None:
         if not self.repo.soft_delete(id):
             raise HTTPException(status_code=404, detail="Contact not found")
+        record(
+            self.repo.session,
+            current_principal(),
+            "delete",
+            "contact",
+            id,
+            {"deleted_at": {"before": None, "after": "<soft-deleted>"}},
+        )

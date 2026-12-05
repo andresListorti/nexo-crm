@@ -5,6 +5,8 @@ from typing import Annotated
 from fastapi import Depends, FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
+from app.audit.router import router as audit_router
+from app.audit.service import audit_principal
 from app.auth.deps import Principal, get_principal
 from app.companies.router import router as companies_router
 from app.config import Settings, get_settings
@@ -29,8 +31,9 @@ def create_app(
     )
     app.state.settings = settings if settings is not None else get_settings()
     settings = app.state.settings
-    app.include_router(companies_router)
-    app.include_router(contacts_router)
+    app.include_router(companies_router, dependencies=[Depends(audit_principal)])
+    app.include_router(contacts_router, dependencies=[Depends(audit_principal)])
+    app.include_router(audit_router)
     app.include_router(packs_router)
 
     # Last added runs first: headers and CORS also cover 413/429 responses.
