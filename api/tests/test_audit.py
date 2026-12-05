@@ -283,3 +283,21 @@ def test_record_transaction_and_truncation(tenant_a, user_a):
             )
             is None
         )
+
+
+def test_record_system_has_null_actor_and_sanitizes(tenant_a):
+    from sqlalchemy import select
+
+    from app.audit.models import AuditEntry
+    from app.audit.service import record_system
+    from app.db import tenant_session
+
+    entity_id = uuid4()
+    with tenant_session(tenant_a) as session:
+        record_system(session, tenant_a, "resolve", "reminder", entity_id,
+                      {"nested": {"api_key": "never-store"}, "status": "resolved"})
+    with tenant_session(tenant_a) as session:
+        entry = session.scalar(select(AuditEntry).where(AuditEntry.entity_id == entity_id))
+        assert entry.actor_user_id is None
+        assert entry.action == "resolve"
+        assert entry.diff == {"nested": {"api_key": "<redacted>"}, "status": "resolved"}

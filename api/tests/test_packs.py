@@ -167,3 +167,46 @@ def test_endpoint_returns_authenticated_tenant_pack(
     )
     assert response.status_code == 200
     assert response.json() == get_pack("law_intake").model_dump(mode="json")
+
+
+@pytest.mark.parametrize("invalid", ["both", "neither", "partial", "non_date", "unknown_field", "unknown_stage", "duplicate", "reserved"])
+def test_reminder_rules_reject_invalid_configuration(invalid):
+    data = get_pack("insurance_fl").model_dump()
+    rule = {"key": "renewal", "label": {"en": "Renewal", "es": "Renovación"},
+            "date_field": "renewal_date", "days_before": 30}
+    if invalid == "both":
+        rule["idle_days"] = 5
+    elif invalid == "neither":
+        rule.pop("date_field")
+        rule.pop("days_before")
+    elif invalid == "partial":
+        rule.pop("days_before")
+    elif invalid == "non_date":
+        rule["date_field"] = "policy_type"
+    elif invalid == "unknown_field":
+        rule["date_field"] = "missing"
+    elif invalid == "unknown_stage":
+        rule["stages"] = ["missing"]
+    elif invalid == "reserved":
+        rule["key"] = "task_due"
+    data["reminders"] = [rule, rule.copy()] if invalid == "duplicate" else [rule]
+    with pytest.raises(ValidationError):
+        Pack.model_validate(data)
+
+
+def test_shipped_reminder_rules_and_active_stages():
+    from app.packs.models import ReminderRule, active_stages
+
+    expected = {"insurance_fl": {"renewal_soon", "quote_stale"},
+                "job_search": {"follow_up", "interview_soon"},
+                "law_intake": {"consult_stale"}}
+    for key, rules in expected.items():
+        pack = get_pack(key)
+        assert {rule.key for rule in pack.reminders} == rules
+        for rule in pack.reminders:
+            assert active_stages(pack, rule) == set(rule.stages)
+    pack = get_pack("insurance_fl")
+    rule = ReminderRule(key="idle", label={"en": "Idle", "es": "Inactivo"}, idle_days=1)
+    assert active_stages(pack, rule) == {
+        stage.key for stage in pack.pipeline if not stage.is_won and not stage.is_lost
+    }

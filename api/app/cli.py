@@ -5,6 +5,7 @@ import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import jwt
 from cryptography.hazmat.primitives import serialization
@@ -26,6 +27,16 @@ def positive_minutes(value: str) -> int:
     return minutes
 
 
+def iana_timezone(value: str) -> str:
+    try:
+        ZoneInfo(value)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise argparse.ArgumentTypeError("Invalid IANA timezone") from None
+    if len(value) > 64:
+        raise argparse.ArgumentTypeError("IANA timezone must be at most 64 characters")
+    return value
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description=__doc__)
     commands = root.add_subparsers(dest="command", required=True)
@@ -40,6 +51,7 @@ def parser() -> argparse.ArgumentParser:
     tenant = commands.add_parser("create-tenant")
     tenant.add_argument("--name", required=True)
     tenant.add_argument("--pack", required=True)
+    tenant.add_argument("--timezone", type=iana_timezone, default="America/New_York")
     tenant.add_argument("--locale", default="en", choices=("en", "es"))
     user = commands.add_parser("add-user")
     user.add_argument("--email", required=True)
@@ -136,7 +148,7 @@ def execute(args: argparse.Namespace) -> str:
         if args.command == "create-tenant":
             record = Tenant(
                 id=tenant_id, name=args.name, pack_key=args.pack,
-                default_locale=args.locale,
+                default_locale=args.locale, timezone=args.timezone,
             )
         else:
             if session.get(Tenant, tenant_id) is None:

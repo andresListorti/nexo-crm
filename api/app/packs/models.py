@@ -42,11 +42,33 @@ class FieldDef(PackModel):
         return self
 
 
+class ReminderRule(PackModel):
+    key: str = Field(pattern=r"^[a-z][a-z0-9_]{0,49}$")
+    label: Label
+    stages: list[str] | None = None
+    date_field: str | None = None
+    days_before: int | None = Field(default=None, ge=0, le=365)
+    idle_days: int | None = Field(default=None, ge=1, le=365)
+
+    @model_validator(mode="after")
+    def validate_mode(self) -> Self:
+        date_mode = self.date_field is not None and self.days_before is not None
+        idle_mode = self.idle_days is not None
+        if not ((date_mode and not idle_mode) or (
+            idle_mode and self.date_field is None and self.days_before is None
+        )):
+            raise ValueError("Reminder requires exactly one date or idle mode")
+        if self.key == "task_due":
+            raise ValueError("Reminder key task_due is reserved")
+        return self
+
+
 class Pack(PackModel):
     key: str = Field(min_length=1)
     name: Label
     pipeline: list[Stage]
     fields: dict[Entity, list[FieldDef]]
+    reminders: list[ReminderRule] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def validate_schema(self) -> Self:
@@ -61,4 +83,20 @@ class Pack(PackModel):
             keys = [field.key for field in fields]
             if len(keys) != len(set(keys)):
                 raise ValueError(f"Duplicate field keys for {entity}")
+        rule_keys = [rule.key for rule in self.reminders]
+        if len(rule_keys) != len(set(rule_keys)):
+            raise ValueError("Duplicate reminder rule keys")
+        stage_keys = {stage.key for stage in self.pipeline}
+        date_fields = {field.key for field in self.fields.get("deal", []) if field.type == "date"}
+        for rule in self.reminders:
+            if rule.stages is not None and not set(rule.stages) <= stage_keys:
+                raise ValueError("Unknown reminder stage")
+            if rule.date_field is not None and rule.date_field not in date_fields:
+                raise ValueError("Reminder date_field must be a deal date field")
         return self
+
+
+def active_stages(pack: Pack, rule: ReminderRule) -> set[str]:
+    if rule.stages is not None:
+        return set(rule.stages)
+    return {stage.key for stage in pack.pipeline if not stage.is_won and not stage.is_lost}

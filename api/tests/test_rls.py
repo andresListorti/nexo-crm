@@ -1,3 +1,4 @@
+from datetime import date
 from uuid import uuid4
 
 import pytest
@@ -7,11 +8,13 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from app.companies.models import Company
 from app.contacts.models import Contact
 from app.db import Base, admin_session, app_engine, tenant_session
+from app.reminders.models import Reminder
 from app.tenancy.models import Tenant, User
 
 
 def record(model, tenant_id, **values):
     fields = {
+        Reminder: {"kind": "task_due", "due_on": date(2026, 12, 5), "dedupe_key": "task:test"},
         User: {"auth0_sub": "auth0|demo", "email": "demo@example.com", "role": "admin"},
         Company: {"name": "Demo company"},
         Contact: {"first_name": "Demo", "last_name": "Contact"},
@@ -19,7 +22,7 @@ def record(model, tenant_id, **values):
     return model(tenant_id=tenant_id, **(fields[model] | values))
 
 
-@pytest.mark.parametrize("model", [User, Company, Contact])
+@pytest.mark.parametrize("model", [User, Company, Contact, Reminder])
 def test_rls_hides_other_tenant(tenant_a, tenant_b, model):
     with tenant_session(tenant_a) as session:
         session.add(record(model, tenant_a))
@@ -29,14 +32,14 @@ def test_rls_hides_other_tenant(tenant_a, tenant_b, model):
         assert len(session.scalars(select(model)).all()) == 1
 
 
-@pytest.mark.parametrize("model", [User, Company, Contact])
+@pytest.mark.parametrize("model", [User, Company, Contact, Reminder])
 def test_rls_blocks_insert_for_other_tenant(tenant_a, tenant_b, model):
     with pytest.raises(DBAPIError) as error, tenant_session(tenant_a) as session:
         session.add(record(model, tenant_b))
     assert error.value.orig.sqlstate == "42501"
 
 
-@pytest.mark.parametrize("model", [User, Company, Contact])
+@pytest.mark.parametrize("model", [User, Company, Contact, Reminder])
 def test_no_tenant_setting_sees_nothing(tenant_a, model):
     with tenant_session(tenant_a) as session:
         session.add(record(model, tenant_a))
@@ -44,7 +47,7 @@ def test_no_tenant_setting_sees_nothing(tenant_a, model):
         assert connection.scalar(select(text("count(*)")).select_from(model)) == 0
 
 
-@pytest.mark.parametrize("model", [User, Company, Contact])
+@pytest.mark.parametrize("model", [User, Company, Contact, Reminder])
 def test_rls_blocks_tenant_reassignment(tenant_a, tenant_b, model):
     with tenant_session(tenant_a) as session:
         session.add(record(model, tenant_a))
@@ -161,3 +164,20 @@ def test_contact_language_constraint(tenant_a):
     with pytest.raises(IntegrityError) as error, tenant_session(tenant_a) as session:
         session.add(record(Contact, tenant_a, preferred_language="fr"))
     assert error.value.orig.sqlstate == "23514"
+
+
+def test_reminder_rejects_cross_tenant_deal(tenant_a, tenant_b):
+    from app.deals.models import Deal
+
+    with tenant_session(tenant_b) as session:
+        contact = record(Contact, tenant_b)
+        session.add(contact)
+        session.flush()
+        deal = Deal(tenant_id=tenant_b, contact_id=contact.id, title="Demo",
+                    amount_cents=0, stage_key="quoted")
+        session.add(deal)
+        session.flush()
+        deal_id = deal.id
+    with pytest.raises(IntegrityError) as error, tenant_session(tenant_a) as session:
+        session.add(record(Reminder, tenant_a, deal_id=deal_id))
+    assert error.value.orig.sqlstate == "23503"

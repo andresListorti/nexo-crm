@@ -13,6 +13,10 @@ class Tenant(Base):
     pack_key: Mapped[str] = mapped_column(String(100))
     default_locale: Mapped[str] = mapped_column(String(2), server_default=text("'en'"))
 
+    timezone: Mapped[str] = mapped_column(
+        String(64), server_default=text("'America/New_York'")
+    )
+
 
 class User(Base):
     __tablename__ = "users"

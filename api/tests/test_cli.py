@@ -180,3 +180,23 @@ def test_nonpositive_token_lifetime(auth_settings, minutes):
     assert result.returncode != 0
     assert "minutes must be positive" in result.stderr
     assert not result.stdout
+
+
+@pytest.mark.parametrize("timezone", [None, "Europe/Madrid"])
+def test_create_tenant_timezone(auth_settings, timezone):
+    args = [] if timezone is None else ["--timezone", timezone]
+    result = run_cli("create-tenant", "--name", "Demo", "--pack", "insurance_fl",
+                     *args, settings=auth_settings)
+    assert result.returncode == 0, result.stderr
+    with tenant_session(UUID(result.stdout.strip())) as session:
+        assert session.get(Tenant, UUID(result.stdout.strip())).timezone == (
+            timezone or "America/New_York"
+        )
+
+
+def test_create_tenant_rejects_unknown_timezone(auth_settings):
+    result = run_cli("create-tenant", "--name", "Demo", "--pack", "insurance_fl",
+                     "--timezone", "Mars/Base", settings=auth_settings)
+    assert result.returncode != 0
+    assert "Invalid IANA timezone" in result.stderr
+    assert not result.stdout
