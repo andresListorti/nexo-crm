@@ -1,0 +1,10 @@
+.ai-panel { margin-block: 1.5rem; }
+.ai-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.ai-panel label { display: grid; gap: .35rem; }
+.ai-panel select { padding: .6rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--surface); color: inherit; }
+.ai-suggestions { display: grid; gap: 1rem; margin-block: 1rem; }
+.ai-suggestion { min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); overflow-wrap: anywhere; }
+.ai-suggestion h3 { margin-top: 0; }
+.ai-review-note { font-weight: 600; }
+.ai-output { white-space: pre-wrap; }
+.ai-suggestion small { display: block; margin-block: .75rem; }
