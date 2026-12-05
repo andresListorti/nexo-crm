@@ -96,3 +96,43 @@ test('viewer has no move selector or drag handle', async () => {
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /Drag/ })).not.toBeInTheDocument()
 })
+
+test('tide gauges reflect relative lane totals and re-level after an optimistic move', async () => {
+  move = () => new Promise(() => {})
+  mount()
+  await screen.findByText(deal.title)
+  const gauge = (name: string) => screen.getByRole('region', { name }).querySelector('.pipeline-tide-fill')
+  expect(gauge('New')).toHaveAttribute('height', '100')
+  expect(gauge('Won stage')).toHaveAttribute('height', '0')
+  await userEvent.selectOptions(screen.getByRole('combobox'), 'won')
+  expect(gauge('New')).toHaveAttribute('height', '0')
+  expect(gauge('Won stage')).toHaveAttribute('height', '100')
+})
+
+test('tide gauge scales against the largest total', async () => {
+  const half = { ...deal, id: 'deal-2', title: 'Second opportunity', stage_key: 'won', amount_cents: deal.amount_cents / 2 }
+  fetchMock.mockImplementation(async (url: URL) => {
+    if (String(url).endsWith('/pipeline')) return Response.json([groups[1], { stage: stages[1], deals: [half], total_cents: half.amount_cents }])
+    if (String(url).endsWith('/me')) return Response.json({ permissions: [] })
+    return Response.json({ pipeline: stages })
+  })
+  mount()
+  await screen.findByText(deal.title)
+  expect(screen.getByRole('region', { name: 'Won stage' }).querySelector('.pipeline-tide-fill')).toHaveAttribute('height', '50')
+})
+
+test('commits the moved tile during the view transition snapshot callback', async () => {
+  move = () => new Promise(() => {})
+  const transition = vi.fn((update: () => void) => {
+    update()
+    expect(within(screen.getByRole('region', { name: 'Won stage' })).getByText(deal.title)).toBeInTheDocument()
+  })
+  Object.defineProperty(document, 'startViewTransition', { configurable: true, value: transition })
+  try {
+    mount()
+    await userEvent.selectOptions(await screen.findByRole('combobox'), 'won')
+    expect(transition).toHaveBeenCalledOnce()
+  } finally {
+    Reflect.deleteProperty(document, 'startViewTransition')
+  }
+})
