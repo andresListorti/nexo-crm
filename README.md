@@ -65,6 +65,45 @@ the API container do not survive its recreation; regenerate them and issue a new
 token afterward. PostgreSQL initialization runs only on an empty database volume;
 changing `.env` passwords does not rotate existing database roles.
 
+## Bilingual demo seed (v0.2)
+
+After configuring the local database, applying migrations and generating dev
+keys with `dev-keys` as above, load the fictional demo:
+
+```sh
+docker compose exec api python -m app.cli seed-demo
+# Optional: replace only these two demo tenants and all their records:
+docker compose exec api python -m app.cli seed-demo --reset
+```
+
+For local Python, run `python -m app.cli seed-demo` from `api/` instead.
+The command requires the owner database URL and refuses `APP_ENV=prod`, including
+with `--reset`. Keep the printed admin tokens private; they expire in 60 minutes.
+Run it again to print fresh tokens. Without `--reset`, existing demo data stays
+unchanged, including any edits made during your walkthrough.
+
+- **Sunshine Coast Insurance (Demo)**: Miami, `insurance_fl`, 30 contacts (15
+  prefer Spanish), 10 fictional households, 20 deals spanning every pack stage,
+  realistic carrier names and renewal dates, mixed consent history and 40
+  activities, including open and completed tasks.
+- **Ríos & Partners Law (Demo)**: `law_intake`, 8 contacts (4 prefer Spanish),
+  4 deals spanning every stage, consent history and 8 activities.
+
+Each tenant has one admin and one agent. People and households are invented and
+marked as demo; emails and company websites use `example.com`. Carrier names
+provide context only and imply no affiliation. Reset deletes only the reserved
+demo tenants' data, including walkthrough edits and audit/consent history.
+
+Open <http://localhost:8000/docs>, choose **Authorize** and paste one admin token.
+Use `GET /api/v1/pack`, `GET /api/v1/contacts`, `GET /api/v1/deals` and
+`GET /api/v1/pipeline` to explore that tenant; move a deal using
+`POST /api/v1/deals/{id}/move` with a stage key from its pack. Inspect consent at
+`GET /api/v1/contacts/{id}/consents`. After Task 8 is integrated, inspect
+`GET /api/v1/contacts/{id}/timeline` and `GET /api/v1/tasks`, and log a call for
+a contact whose current call consent is revoked to see `consent_warning: true`.
+Authorize with the other token to explore the law pack. This section is a local
+walkthrough guide; it does not assert Docker or browser verification.
+
 ## Security model
 
 The foundation's target controls (integration and tests are still in progress):
