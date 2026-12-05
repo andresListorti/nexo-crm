@@ -1,0 +1,43 @@
+{
+  "common": {
+    "product": "Nexo CRM",
+    "loading": "Cargando?",
+    "switchLanguage": "English"
+  },
+  "nav": {
+    "main": "Navegaci?n principal",
+    "pipeline": "Oportunidades",
+    "contacts": "Contactos"
+  },
+  "auth": {
+    "signIn": "Iniciar sesi?n",
+    "signOut": "Cerrar sesi?n",
+    "devToken": "Token de desarrollo",
+    "instructions": "Pega un token de desarrollo creado con python -m app.cli dev-token.",
+    "invalidToken": "Token inv?lido o vencido. Inicia sesi?n nuevamente."
+  },
+  "errors": {
+    "forbidden": "No tienes permiso",
+    "notFound": "No encontrado",
+    "rateLimited": "Demasiadas solicitudes. Intenta m?s tarde",
+    "generic": "Ocurri? un error. Intenta nuevamente."
+  },
+  "pipeline": {
+    "title": "Oportunidades"
+  },
+  "contacts": {
+    "title": "Contactos"
+  },
+  "contact": {
+    "title": "Contacto"
+  },
+  "consent": {
+    "title": "Consentimiento"
+  },
+  "timeline": {
+    "title": "Historial"
+  },
+  "ai": {
+    "title": "Asistente de IA"
+  }
+}

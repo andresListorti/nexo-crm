@@ -4,8 +4,10 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  cacheDir: '.cache/vite',
   server: { port: 5173, strictPort: true },
   test: {
+    pool: 'threads',
     environment: 'jsdom',
     globals: false,
     setupFiles: ['./src/test/setup.ts'],

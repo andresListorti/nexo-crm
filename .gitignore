@@ -25,3 +25,6 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local compiler and Vite cache
+web/.cache/
