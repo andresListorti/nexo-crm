@@ -7,6 +7,7 @@ import type { Contact, Deal, Page } from '../api/types'
 import AIPanel from '../components/AIPanel'
 import ConsentCard from '../contacts/ConsentCard'
 import Timeline from '../contacts/Timeline'
+import PageHeader from '../layout/PageHeader'
 import '../contacts/contacts.css'
 
 function ContactDeals({ contactId }: { contactId: string }) {
@@ -40,7 +41,7 @@ export default function ContactPage() {
   if (contact.error) return <p role="alert">{errorMessage(contact.error, t)}</p>
   const data = contact.data
   return <div className="contacts-page" key={id}>
-    <h1>{data.first_name} {data.last_name}</h1>
+    <PageHeader title={`${data.first_name} ${data.last_name}`} />
     <dl className="contacts-details">
       <dt>{t('contacts.email')}</dt><dd>{data.email || t('contacts.noValue')}</dd>
       <dt>{t('contacts.phone')}</dt><dd>{data.phone || t('contacts.noValue')}</dd>

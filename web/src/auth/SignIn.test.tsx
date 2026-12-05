@@ -12,6 +12,15 @@ async function submit() {
   await user.type(screen.getByLabelText('Development token'), 'fixture-token')
   await user.click(screen.getByRole('button', { name: 'Sign in' }))
 }
+
+test('hero is decorative and keeps the product heading and sign-in form accessible', () => {
+  const { container } = render(<AuthProvider><SignIn /></AuthProvider>)
+  expect(screen.getByRole('heading', { level: 1, name: i18n.t('common.product') })).toBeInTheDocument()
+  expect(container.querySelector('.sign-in-hero img')).toHaveAttribute('alt', '')
+  expect(screen.getByLabelText('Development token')).toBeRequired()
+  expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled()
+  expect(container.querySelector('[style]')).toBeNull()
+})
 test('validates token with me before storing in session', async () => {
   vi.mocked(fetch).mockResolvedValue(new Response('{}'))
   await submit()
