@@ -74,7 +74,7 @@ test('follow-up consent 409 shows API detail and allows retry', async () => {
   failure = 409
   mount()
   await userEvent.click(await screen.findByRole('button', { name: 'Draft follow-up' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('No granted consent for channel email')
+  expect(await screen.findByRole('alert')).toHaveTextContent('No granted consent for Email. Record consent before drafting a follow-up.')
   for (const name of ['Summarize', 'Score lead', 'Draft follow-up']) expect(screen.getByRole('button', { name })).toBeEnabled()
   failure = undefined
   await userEvent.click(screen.getByRole('button', { name: 'Summarize' }))

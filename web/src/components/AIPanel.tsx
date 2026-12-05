@@ -50,7 +50,9 @@ function AIContent({ contactId }: { contactId: string }) {
   const error = actionError ?? suggestions.error
   const message = error instanceof ApiError && (error.status === 429 || error.status === 502)
     ? t(error.status === 429 ? 'ai.rateLimited' : 'ai.providerUnavailable')
-    : errorMessage(error, t)
+    : error instanceof ApiError && error.status === 409 && error === generate.error
+      ? t('ai.consentRequired', { channel: t(`ai.channels.${channel}`) })
+      : errorMessage(error, t)
 
   return <section className="ai-panel" aria-label={t('ai.title')}>
     <h2>{t('ai.title')}</h2>

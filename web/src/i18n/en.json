@@ -107,8 +107,16 @@
     "scoreLead": "Score lead",
     "draftFollowup": "Draft follow-up",
     "channel": "Follow-up channel",
-    "channels": { "email": "Email", "sms": "SMS", "call": "Call" },
-    "kinds": { "summary": "Summary", "score": "Lead score", "followup": "Follow-up draft" },
+    "channels": {
+      "email": "Email",
+      "sms": "SMS",
+      "call": "Call"
+    },
+    "kinds": {
+      "summary": "Summary",
+      "score": "Lead score",
+      "followup": "Follow-up draft"
+    },
     "followupBody": "Follow-up body",
     "reviewNote": "AI suggestion — review before saving",
     "providerModel": "Provider: {{provider}} · Model: {{model}}",
@@ -118,6 +126,7 @@
     "empty": "No suggestions awaiting review.",
     "retry": "Retry loading suggestions",
     "rateLimited": "Too many AI requests. Try again later.",
-    "providerUnavailable": "AI provider unavailable. Try again later."
+    "providerUnavailable": "AI provider unavailable. Try again later.",
+    "consentRequired": "No granted consent for {{channel}}. Record consent before drafting a follow-up."
   }
 }
