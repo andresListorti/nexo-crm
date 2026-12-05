@@ -11,6 +11,24 @@ services:
     volumes:
       - nexo_pgdata:/var/lib/postgresql/data
       - ./docker/init-db.sh:/docker-entrypoint-initdb.d/01-init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://nexo_app:${NEXO_APP_PASSWORD:?Set NEXO_APP_PASSWORD}@db:5432/nexo
+      MIGRATION_DATABASE_URL: postgresql+psycopg://nexo_owner:${NEXO_OWNER_PASSWORD:?Set NEXO_OWNER_PASSWORD}@db:5432/nexo
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
 
 volumes:
   nexo_pgdata:
