@@ -72,7 +72,7 @@ test('select moves optimistically, posts stage_key and displays the server outco
 
 test.each([
   [422, 'Invalid stage', 'Invalid stage'],
-  [403, 'ignored', 'You don?t have permission'],
+  [403, 'ignored', "You don't have permission"],
   [0, '', 'Something went wrong. Please try again.'],
 ])('rejected move (%s) restores the original column and shows an error', async (status, detail, message) => {
   let rejectMove!: () => void

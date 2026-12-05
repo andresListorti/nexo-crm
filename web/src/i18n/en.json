@@ -2,7 +2,7 @@
   "common": {
     "product": "Nexo CRM",
     "loading": "Loading?",
-    "switchLanguage": "Espa?ol"
+    "switchLanguage": "Español"
   },
   "nav": {
     "main": "Main navigation",
@@ -17,7 +17,7 @@
     "invalidToken": "Invalid or expired token. Please sign in again."
   },
   "errors": {
-    "forbidden": "You don?t have permission",
+    "forbidden": "You don't have permission",
     "notFound": "Not found",
     "rateLimited": "Too many requests, try later",
     "generic": "Something went wrong. Please try again."

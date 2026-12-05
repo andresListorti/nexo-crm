@@ -5,21 +5,21 @@
     "switchLanguage": "English"
   },
   "nav": {
-    "main": "Navegaci?n principal",
+    "main": "Navegación principal",
     "pipeline": "Oportunidades",
     "contacts": "Contactos"
   },
   "auth": {
-    "signIn": "Iniciar sesi?n",
-    "signOut": "Cerrar sesi?n",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
     "devToken": "Token de desarrollo",
     "instructions": "Pega un token de desarrollo creado con python -m app.cli dev-token.",
-    "invalidToken": "Token inv?lido o vencido. Inicia sesi?n nuevamente."
+    "invalidToken": "Token inválido o vencido. Inicia sesión nuevamente."
   },
   "errors": {
     "forbidden": "No tienes permiso",
     "notFound": "No encontrado",
-    "rateLimited": "Demasiadas solicitudes. Intenta m?s tarde",
+    "rateLimited": "Demasiadas solicitudes. Intenta más tarde",
     "generic": "Ocurri? un error. Intenta nuevamente."
   },
   "pipeline": {
