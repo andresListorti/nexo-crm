@@ -152,7 +152,16 @@ def test_seed_has_immediate_reminders(monkeypatch):
             return now
 
     monkeypatch.setattr(seed, "datetime", Clock)
+    scanned = []
+    real_scan = seed.scan_tenant
+
+    def spy(tenant_id, *args):
+        scanned.append(tenant_id)
+        return real_scan(tenant_id, *args)
+
+    monkeypatch.setattr(seed, "scan_tenant", spy)
     seed.seed_demo()
+    assert set(scanned) == {UUID(value) for value in DEMO_IDS}
     for value in DEMO_IDS:
         with tenant_session(UUID(value)) as session:
             tenant = session.get(Tenant, UUID(value))

@@ -16,7 +16,7 @@ from app.contacts.models import Contact
 from app.db import admin_session
 from app.deals.models import Deal
 from app.packs.loader import get_pack, validate_custom
-from app.reminders.engine import scan_all
+from app.reminders.engine import scan_tenant
 from app.reminders.models import Reminder
 from app.seed import insurance_fl, law_intake
 from app.tenancy.models import Tenant, User
@@ -59,7 +59,9 @@ def seed_demo(*, reset=False):
             session.flush()
             _populate(session, dataset, tenant_id, now)
     # Scan after the seed transaction commits so the app role can see the data.
-    scan_all(now, FakeProvider())
+    # Demo tenants only: a fake digest must never land in a real tenant.
+    for dataset in DATASETS:
+        scan_tenant(UUID(dataset.TENANT_ID), now, FakeProvider())
 
 
 def _populate(session, dataset, tenant_id, now):
