@@ -1,6 +1,8 @@
 from app.ai.schemas import (
     Channel,
     ContactContext,
+    DigestContext,
+    DigestOut,
     FollowupOut,
     Language,
     ScoreOut,
@@ -13,6 +15,19 @@ class FakeProvider:
 
     name = "fake"
     model = "fake-v1"
+
+    def digest(self, ctx: DigestContext) -> DigestOut:
+        spanish = ctx.language == "es"
+        lines = ["Resumen del día" if spanish else "Summary of the day"]
+        if not ctx.items:
+            lines.append("Nada pendiente." if spanish else "Nothing pending.")
+        for item in ctx.items:
+            overdue = ("Atrasado" if spanish else "Overdue") if item.overdue else ""
+            lines.append(
+                f"{item.label}: {item.target} ({item.due_on}) {overdue}".strip()
+            )
+        lines.extend(ctx.moved_deals)
+        return DigestOut(body="\n".join(lines)[:1500])
 
     def summarize(self, ctx: ContactContext) -> SummaryOut:
         spanish = ctx.preferred_language == "es"

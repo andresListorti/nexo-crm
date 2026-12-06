@@ -3,6 +3,8 @@ from typing import Protocol
 from app.ai.schemas import (
     Channel,
     ContactContext,
+    DigestContext,
+    DigestOut,
     FollowupOut,
     Language,
     ScoreOut,
@@ -26,6 +28,8 @@ class AIProvider(Protocol):
     ) -> FollowupOut: ...
 
     def score_lead(self, ctx: ContactContext) -> ScoreOut: ...
+
+    def digest(self, ctx: DigestContext) -> DigestOut: ...
 
 
 def get_provider(settings: Settings) -> AIProvider:

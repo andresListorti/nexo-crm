@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -46,3 +46,22 @@ class FollowupOut(BaseModel):
 class ScoreOut(BaseModel):
     score: int = Field(ge=0, le=100)
     reasons: list[str] = Field(min_length=1, max_length=5)
+
+
+class DigestItem(BaseModel):
+    label: str
+    target: str
+    due_on: date
+    overdue: bool
+
+
+class DigestContext(BaseModel):
+    language: Language
+    pack_key: str
+    today: date
+    items: list[DigestItem] = Field(default_factory=list, max_length=20)
+    moved_deals: list[str] = Field(default_factory=list, max_length=10)
+
+
+class DigestOut(BaseModel):
+    body: str = Field(max_length=1500)
