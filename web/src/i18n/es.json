@@ -7,7 +7,8 @@
   "nav": {
     "main": "Navegación principal",
     "pipeline": "Oportunidades",
-    "contacts": "Contactos"
+    "contacts": "Contactos",
+    "reminders": "Avisos"
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -128,5 +129,21 @@
     "rateLimited": "Demasiadas solicitudes de IA. Intenta más tarde.",
     "providerUnavailable": "El proveedor de IA no está disponible. Intenta más tarde.",
     "consentRequired": "No hay consentimiento otorgado para {{channel}}. Regístralo antes de redactar un seguimiento."
+  },
+  "reminders": {
+    "navWithCount": "Avisos, {{count}} pendientes",
+    "loading": "Cargando avisos…",
+    "digestTitle": "Resumen del día",
+    "digestNote": "Escrito por IA a partir de tus avisos pendientes.",
+    "overdue": "Atrasados",
+    "today": "Hoy",
+    "upcoming": "Próximos 7 días",
+    "taskDue": "Tarea por vencer",
+    "done": "Hecho",
+    "snooze": "Posponer",
+    "oneDay": "1 día",
+    "threeDays": "3 días",
+    "oneWeek": "1 semana",
+    "empty": "Nada pendiente. Los avisos nuevos aparecen acá cuando se acercan las fechas."
   }
 }

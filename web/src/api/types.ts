@@ -1,5 +1,8 @@
 export type Page<T> = { items: T[]; total: number; limit: number; offset: number }
 export type Label = { en: string; es: string }
+export type Reminder = { id: string; kind: 'task_due' | 'rule'; rule_key: string | null; label: Label | null; due_on: string; status: 'open' | 'done' | 'resolved'; snoozed_until: string | null; deal: { id: string; title: string } | null; contact: { id: string; name: string } | null; task_body: string | null }
+export type ReminderList = { today: string; items: Reminder[] }
+export type ReminderDigest = { date: string; body: string; provider: string; model: string }
 // Wire values from consent/schemas.py (the plan's phone/unknown differ).
 export type Channel = 'email' | 'sms' | 'call'
 export type Contact = { id: string; company_id: string | null; first_name: string; last_name: string; email: string | null; phone: string | null; preferred_language: 'en' | 'es'; custom: Record<string, unknown>; created_at: string; updated_at: string }

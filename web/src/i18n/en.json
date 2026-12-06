@@ -7,7 +7,8 @@
   "nav": {
     "main": "Main navigation",
     "pipeline": "Pipeline",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "reminders": "Reminders"
   },
   "auth": {
     "signIn": "Sign in",
@@ -128,5 +129,21 @@
     "rateLimited": "Too many AI requests. Try again later.",
     "providerUnavailable": "AI provider unavailable. Try again later.",
     "consentRequired": "No granted consent for {{channel}}. Record consent before drafting a follow-up."
+  },
+  "reminders": {
+    "navWithCount": "Reminders, {{count}} open",
+    "loading": "Loading reminders…",
+    "digestTitle": "Today's digest",
+    "digestNote": "Written by AI from your open reminders.",
+    "overdue": "Overdue",
+    "today": "Today",
+    "upcoming": "Next 7 days",
+    "taskDue": "Task due",
+    "done": "Done",
+    "snooze": "Snooze",
+    "oneDay": "1 day",
+    "threeDays": "3 days",
+    "oneWeek": "1 week",
+    "empty": "Nothing pending. New reminders appear here as dates come up."
   }
 }
