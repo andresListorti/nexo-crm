@@ -32,6 +32,33 @@ services:
     volumes:
       - nexo_devkeys:/srv/nexo/.dev-keys
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build: ./api
+    command: ["arq", "app.worker.WorkerSettings"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://nexo_app:${NEXO_APP_PASSWORD:?Set NEXO_APP_PASSWORD}@db:5432/nexo
+      # Clear privileged credentials inherited from env_file.
+      MIGRATION_DATABASE_URL: ""
+      NEXO_OWNER_PASSWORD: ""
+      NEXO_POSTGRES_PASSWORD: ""
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   web:
     build:
       context: ./web

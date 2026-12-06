@@ -38,6 +38,34 @@ services:
       - nexo_private_devkeys:/srv/nexo/.dev-keys
       - ./PRIVATE:/srv/nexo/PRIVATE:ro
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build: ./api
+    command: ["arq", "app.worker.WorkerSettings"]
+    env_file:
+      - PRIVATE/.env
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: postgresql+psycopg://nexo_app:${NEXO_APP_PASSWORD:?Run private_instance.py init}@db:5432/nexo
+      # Override env_file so no privileged credential reaches the worker process.
+      MIGRATION_DATABASE_URL: ""
+      NEXO_OWNER_PASSWORD: ""
+      NEXO_POSTGRES_PASSWORD: ""
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   web:
     build:
       context: ./web

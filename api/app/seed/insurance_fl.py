@@ -22,7 +22,7 @@ def deal_custom(index, today: date):
     return {
         "policy_type": ("auto", "home", "flood", "life", "health", "commercial")[index % 6],
         "carrier": ("Progressive", "Travelers", "Citizens", "Universal Property")[index % 4],
-        "renewal_date": today + timedelta(days=30 + index * 14),
+        "renewal_date": today + timedelta(days=14 + index % 15),
     }
 
 

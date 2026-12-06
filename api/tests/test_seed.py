@@ -133,3 +133,35 @@ def test_seed_failure_rolls_back_both_tenants(auth_settings, monkeypatch):
     with pytest.raises(ValueError, match="Simulated invalid law dataset"):
         seed.seed_demo()
     assert all(not rows["tenants"] for rows in snapshot().values())
+
+
+def test_seed_has_immediate_reminders(monkeypatch):
+    from datetime import UTC, datetime
+    from uuid import UUID
+    from zoneinfo import ZoneInfo
+
+    from app import seed
+    from app.reminders.models import Reminder
+
+    # Keep the daily digest assertion independent of the wall-clock hour.
+    now = datetime(2026, 12, 5, 18, tzinfo=UTC)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now
+
+    monkeypatch.setattr(seed, "datetime", Clock)
+    seed.seed_demo()
+    for value in DEMO_IDS:
+        with tenant_session(UUID(value)) as session:
+            tenant = session.get(Tenant, UUID(value))
+            today = now.astimezone(ZoneInfo(tenant.timezone)).date()
+            rows = session.scalars(select(Reminder).where(Reminder.status == "open")).all()
+            assert {row.kind for row in rows} == {"task_due", "rule", "digest"}
+            tasks = [row for row in rows if row.kind == "task_due"]
+            assert sum(row.due_on < today for row in tasks) == 2
+            assert sum(row.due_on == today for row in tasks) == 1
+            assert all(row.provider == "fake" for row in rows if row.kind == "digest")
+    # Reset must remove reminders before their referenced tasks/deals/users.
+    seed.seed_demo(reset=True)

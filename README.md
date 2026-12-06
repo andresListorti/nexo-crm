@@ -2,7 +2,7 @@
 
 [Español](README.es.md)
 
-**Status: v1.0**
+**Released: v1.1. v1.2 implementation under verification.**
 
 English/Spanish CRM for professional services, with configurable insurance, legal intake and job-search packs. The source includes a React SPA, FastAPI API and PostgreSQL 16 with tenant isolation.
 
@@ -13,6 +13,7 @@ English/Spanish CRM for professional services, with configurable insurance, lega
 - AI summaries, lead scores and follow-up drafts with human acceptance/rejection. Acceptance saves a note; nothing is sent.
 - Auth0 or local dev JWT authentication, role permissions, forced PostgreSQL RLS and tenant-scoped audit log.
 - Fictional bilingual seed data and job-search CSV import.
+- In-app reminders from pack rules and due tasks, with a tenant-local daily AI digest.
 
 Use fictional data only. Never commit credentials, personal data or client documents. This is not a production deployment or a claim of legal compliance.
 
@@ -41,6 +42,26 @@ Open <http://localhost:5173>, paste that token into the demo sign-in form and su
 The demo token stays in `sessionStorage["nexo.devToken"]`; sign-out clears it. Only language is stored in `localStorage["nexo.lang"]`. Expired or invalid tokens require signing in again. Compose exposes PostgreSQL on 5432, API on 8000 and web on 5173 (container port 8080). Database and dev keys persist in named volumes. Password changes in `.env` do not rotate existing database roles. The API entrypoint applies migrations before starting.
 
 Running `seed-demo` again preserves edits and prints fresh tokens. `seed-demo --reset` deletes and recreates only the two reserved demo tenants, including their edits, consents and audit history; use only when intentionally resetting the demo.
+
+## Background reminders (v1.2 implementation)
+
+Compose includes `redis` and `worker`. The arq worker scans at startup and every
+five minutes, using the application DB role and tenant RLS. Redis publishes no
+ports; each private instance has its own queue. Start the API (which applies
+migrations) before operating the worker. The seed creates overdue/today tasks
+and idle deals, then scans immediately with Fake. The digest appears after
+08:00 in the tenant's timezone. Open **Reminders** in the navigation rail.
+
+To scan synchronously without Redis:
+
+```sh
+docker compose exec api python -m app.cli run-reminders
+docker compose exec api python -m app.cli run-reminders --tenant 6c4297af-a20d-522b-90e5-4209f076fc01
+```
+
+Output contains tenant UUIDs and created/resolved/digest counts only. For a free
+local demo, keep `ANTHROPIC_API_KEY` empty for both API and worker. These reminders
+stay in the application; no email, SMS or push is sent.
 
 ## Auth0 web mode
 
@@ -82,11 +103,11 @@ The build includes TypeScript checking. Backend tests include `api/tests/test_rl
 
 ## What's next
 
-M2–M12 remain roadmap targets, not implemented promises:
+M2 reminders are implemented locally; release integration and demo verification
+are pending. M3–M12 remain roadmap targets:
 
 | Milestone | Planned outcome |
 |---|---|
-| M2 | Redis/arq background jobs, renewal/follow-up reminders, due tasks, AI digests |
 | M3 | CSV import/mapping, deduplication/merge, export, deletion requests |
 | M4 | Invitations, user management, Auth0 Organizations, ownership/assignment |
 | M5 | Conversion, win rate, forecast and activity dashboards, saved views |

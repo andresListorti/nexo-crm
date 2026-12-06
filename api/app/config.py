@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     ai_max_calls_per_day: int = 200
     ai_timeout_seconds: float = 30.0
     rate_limit_per_minute: int = 100
+    redis_url: str = Field("redis://redis:6379/0", repr=False)
+    reminder_scan_minutes: int = Field(default=5, ge=1, le=60)
 
     @model_validator(mode="after")
     def require_prod_auth0(self) -> "Settings":

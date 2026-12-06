@@ -44,6 +44,8 @@ def parser() -> argparse.ArgumentParser:
     keys.add_argument("--force", action="store_true")
     demo = commands.add_parser("seed-demo", help="Create fictional bilingual demo tenants")
     demo.add_argument("--reset", action="store_true", help="Replace only the reserved demo tenants")
+    reminders = commands.add_parser("run-reminders", help="Scan reminder inboxes synchronously")
+    reminders.add_argument("--tenant", type=UUID)
     csv_import = commands.add_parser("import-csv", help="Import job-search applications")
     csv_import.add_argument("--tenant", type=UUID, required=True)
     csv_import.add_argument("--file", type=Path, required=True)
@@ -66,6 +68,21 @@ def parser() -> argparse.ArgumentParser:
 
 def execute(args: argparse.Namespace) -> str:
     settings = get_settings()
+    if args.command == "run-reminders":
+        from app.ai.providers import get_provider
+        from app.reminders.engine import scan_all, scan_tenant
+
+        now = datetime.now(UTC)
+        provider = get_provider(settings)
+        results = (
+            {args.tenant: scan_tenant(args.tenant, now, provider)}
+            if args.tenant else scan_all(now, provider)
+        )
+        return "\n".join(
+            f"{tenant}: created={result.created} resolved={result.resolved} "
+            f"digest={int(result.digest)}"
+            for tenant, result in results.items()
+        )
     if args.command == "import-csv":
         from app.imports.job_csv import import_job_csv, read_job_csv
 

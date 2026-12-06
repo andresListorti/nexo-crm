@@ -76,6 +76,36 @@ Run `python scripts/verify_worktree.py` from the repository root. It executes ba
 
 `api/tests/test_auth.py` covers JWT/permissions; `api/tests/test_rls.py` checks isolation below repositories. Resource suites cover cross-tenant access and business rules. `api/tests/test_http_hardening.py` covers HTTP defenses; `api/tests/test_ai_api.py`, `api/tests/test_ai_context.py` and `api/tests/test_ai_providers.py` exercise AI workflow and minimization. `api/tests/evals/test_evals.py` runs deterministic fake-provider checks over `api/tests/evals/cases.yaml`; `api/scripts/run_evals.py` supports explicit manual provider evaluation. Fake evals do not prove a live model never invents facts. The existing frontend smoke test is `web/src/App.test.tsx`; auth, board and consent interaction tests belong to subsequent web implementation tasks.
 
+## Background jobs
+
+```text
+worker <--- Redis <--- arq cron (startup and every 5 minutes)
+   |
+   +----> PostgreSQL as nexo_app
+             nexo_tenant_ids() -> tenant_session(tenant_id) -> scan engine
+```
+
+`api/app/worker.py` enqueues one job per tenant, deduplicated by tenant and
+five-minute epoch bucket. It runs the synchronous engine in a thread, with four
+jobs at most and a 120-second timeout. Startup builds the AI provider once.
+`nexo_tenant_ids()` exposes IDs only; tenant data stays behind forced RLS.
+The worker never opens an owner connection; Compose blanks the migration URL
+and owner/bootstrap passwords inherited from the env file. The API applies
+migrations before worker operation.
+
+Redis is internal to each Compose project, without published ports or persistent
+storage. Queue loss is recovered by a later tick; PostgreSQL holds reminders and
+their unique deduplication keys. Redis is optional for the API and for
+`python -m app.cli run-reminders [--tenant UUID]`, which prints tenant IDs and
+created/resolved/digest counts without names or reminder bodies.
+
+Pack rules and due tasks create in-app reminders; stale causes resolve them.
+Each tenant's IANA timezone determines today and the daily digest gate at 08:00.
+System writes have a null audit actor; digest audits contain provider, model and
+prompt version, never generated text. Demo seeding scans immediately with Fake;
+before 08:00 local time, the digest waits for a later scan. See
+[ADR 0007](adr/0007-background-jobs-arq.md).
+
 ## Known debt and selected decisions
 
 AI generation holds a database transaction and tenant advisory lock during the external call, tying connection use and tenant concurrency to provider latency. Provider construction occurs per request (`api/app/ai/deps.py`), without a shared client lifecycle. HTTP throttling is in-memory and per process, resets on restart and is not a distributed quota; Redis-backed limiting is future work. These choices fit the MVP, not a scaled deployment.

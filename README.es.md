@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Estado: v1.0**
+**Publicada: v1.1. Implementación v1.2 en verificación.**
 
 CRM en inglés y español para servicios profesionales, con packs configurables de seguros, admisión jurídica y búsqueda laboral. El código incluye una SPA React, API FastAPI y PostgreSQL 16 con aislamiento entre tenants.
 
@@ -13,6 +13,7 @@ CRM en inglés y español para servicios profesionales, con packs configurables 
 - Resúmenes, puntuación de leads y borradores de seguimiento con aceptación o rechazo humano. Aceptar guarda una nota; no envía mensajes.
 - Autenticación Auth0 o JWT de desarrollo, permisos por rol, RLS forzada en PostgreSQL y auditoría por tenant.
 - Datos ficticios bilingües e importación CSV para búsqueda laboral.
+- Avisos por reglas del pack y vencimientos de tareas, con resumen diario de IA según la zona horaria del tenant.
 
 Usá solo datos ficticios. No subas credenciales, datos personales ni documentos de clientes. Esto no es un despliegue de producción ni una garantía de cumplimiento jurídico.
 
@@ -41,6 +42,28 @@ Abrí <http://localhost:5173>, pegá ese token en el formulario de ingreso demo 
 El token demo queda en `sessionStorage["nexo.devToken"]`; salir lo elimina. Solo el idioma queda en `localStorage["nexo.lang"]`. Un token vencido o inválido requiere ingresar otra vez. Compose publica PostgreSQL en 5432, API en 8000 y web en 5173 (puerto interno 8080). La base y las claves persisten en volúmenes nombrados. Cambiar contraseñas en `.env` no rota los roles existentes. El inicio de la API aplica migraciones antes de arrancar.
 
 Repetir `seed-demo` conserva los cambios e imprime tokens nuevos. `seed-demo --reset` borra y recrea solo los dos tenants demo reservados, incluidos cambios, consentimientos y auditoría; usalo solo para reiniciar deliberadamente la demo.
+
+## Avisos en segundo plano (implementación v1.2)
+
+Compose incluye `redis` y `worker`. El worker arq revisa al arrancar y cada cinco
+minutos, con el rol de aplicación y RLS por tenant. Redis no publica puertos;
+la instancia privada tiene su propia cola. Iniciá la API (que aplica las
+migraciones) antes de operar el worker. La carga demo crea tareas atrasadas,
+una para hoy y negocios sin actividad; después ejecuta una revisión con Fake.
+El resumen diario aparece desde las 08:00 de la zona horaria del tenant.
+Abrí **Avisos** en la barra de navegación.
+
+Para ejecutar una revisión sin Redis:
+
+```sh
+docker compose exec api python -m app.cli run-reminders
+docker compose exec api python -m app.cli run-reminders --tenant 6c4297af-a20d-522b-90e5-4209f076fc01
+```
+
+La salida incluye solo UUIDs de tenants y cantidades creadas, resueltas y de
+resúmenes. Para una demo local gratuita, dejá `ANTHROPIC_API_KEY` vacío tanto
+para la API como para el worker. Los avisos quedan dentro de la aplicación;
+no se envían correos, SMS ni notificaciones push.
 
 ## Web con Auth0
 
@@ -82,11 +105,11 @@ La compilación incluye el chequeo TypeScript. Las pruebas de backend incluyen `
 
 ## Próximos pasos
 
-M2–M12 siguen siendo metas del roadmap, no promesas implementadas:
+Los avisos de M2 están implementados localmente; quedan la integración de la
+versión y la verificación de la demo. M3–M12 siguen siendo metas del roadmap:
 
 | Hito | Resultado previsto |
 |---|---|
-| M2 | Redis/arq, recordatorios de renovación y seguimiento, tareas y resúmenes de IA |
 | M3 | Importación CSV con mapeo, detección/unión de duplicados, exportación y solicitudes de borrado |
 | M4 | Invitaciones, gestión de usuarios, Auth0 Organizations, propiedad y asignación |
 | M5 | Tableros de conversión, cierres, proyección y actividad; vistas guardadas |

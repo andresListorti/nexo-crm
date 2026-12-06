@@ -200,3 +200,27 @@ def test_create_tenant_rejects_unknown_timezone(auth_settings):
     assert result.returncode != 0
     assert "Invalid IANA timezone" in result.stderr
     assert not result.stdout
+
+
+@pytest.mark.parametrize("one_tenant", [False, True])
+def test_run_reminders_counts_only(monkeypatch, capsys, one_tenant):
+    from app import cli
+    from app.reminders import engine
+    from app.reminders.engine import ScanResult
+
+    tenant = uuid4()
+    result = ScanResult(created=2, resolved=1, digest=True)
+    calls = []
+    monkeypatch.setattr(engine, "scan_all", lambda now, provider: (
+        calls.append((now, provider)) or {tenant: result}
+    ))
+    monkeypatch.setattr(engine, "scan_tenant", lambda tid, now, provider: (
+        calls.append((tid, now, provider)) or result
+    ))
+    args = ["run-reminders", "--tenant", str(tenant)] if one_tenant else ["run-reminders"]
+    assert cli.main(args) == 0
+    assert capsys.readouterr().out == f"{tenant}: created=2 resolved=1 digest=1\n"
+    assert len(calls) == 1
+    assert calls[0][-2].tzinfo is not None
+    if one_tenant:
+        assert calls[0][0] == tenant
