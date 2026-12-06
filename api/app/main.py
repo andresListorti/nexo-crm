@@ -43,6 +43,7 @@ def create_app(
     from app.activities.router import router as activities_router; app.include_router(activities_router)  # noqa: I001
 
     from app.ai.router import router as ai_router; app.include_router(ai_router)  # noqa: I001
+    from app.reminders.router import router as reminders_router; app.include_router(reminders_router)  # noqa: I001
 
     # Last added runs first: headers and CORS also cover 413/429 responses.
     app.add_middleware(BodySizeLimitMiddleware)

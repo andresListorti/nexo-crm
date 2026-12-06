@@ -7,6 +7,8 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             "contacts:write",
             "users:admin",
             "audit:read",
+            "reminders:read",
+            "reminders:write",
             "ai:use",
             "deals:read",
             "deals:write",
@@ -14,6 +16,8 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
     ),
     "agent": frozenset(
         {
+            "reminders:read",
+            "reminders:write",
             "companies:read",
             "companies:write",
             "contacts:read",
@@ -23,5 +27,5 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             "deals:write",
         }
     ),
-    "viewer": frozenset({"companies:read", "contacts:read", "deals:read"}),
+    "viewer": frozenset({"companies:read", "contacts:read", "deals:read", "reminders:read"}),
 }
