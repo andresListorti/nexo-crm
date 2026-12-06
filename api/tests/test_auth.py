@@ -188,8 +188,10 @@ def test_require_permission(client, user_a, permissions, status):
 
 
 def test_role_permissions():
-    reads = {"companies:read", "contacts:read", "deals:read"}
-    agent = reads | {"companies:write", "contacts:write", "deals:write", "ai:use"}
+    reads = {"companies:read", "contacts:read", "deals:read", "reminders:read"}
+    agent = reads | {
+        "companies:write", "contacts:write", "deals:write", "ai:use", "reminders:write"
+    }
     assert ROLE_PERMISSIONS == {
         "admin": frozenset(agent | {"users:admin", "audit:read"}),
         "agent": frozenset(agent),
