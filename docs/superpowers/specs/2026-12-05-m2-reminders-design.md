@@ -11,7 +11,7 @@ Nexo is first a portfolio piece read by CTOs, and second the owner's working too
 - A worker (Redis + arq) that scans every tenant every 5 minutes and keeps an in-app reminder inbox up to date.
 - Reminder rules declared per pack in YAML: a date field coming up, or a deal sitting idle in a stage. Overdue and upcoming tasks for every pack.
 - A daily AI digest per tenant at 08:00 tenant-local time, read-only.
-- Web: "Reminders / Avisos" rail link with an open count, a page grouped Overdue / Today / Next 7 days, Done and Snooze (1, 3, 7 days) per item, the digest on top in the dark AI panel.
+- Web: "Reminders / Avisos" rail link with an open count, a page grouped Overdue / Today / Next 7 days / Later, Done and Snooze (1, 3, 7 days) per item, the digest on top in the dark AI panel.
 
 ## Non-goals
 

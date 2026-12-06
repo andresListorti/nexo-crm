@@ -120,3 +120,9 @@ test('empty state omits empty groups and zero-count pill', async () => {
   expect(screen.getByRole('link', { name: 'Reminders' })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Overdue' })).not.toBeInTheDocument()
 })
+
+test('reminders more than a week out are listed under Later', async () => {
+  items = [item('renewal', '2026-12-29')]
+  mount()
+  expect(within(await screen.findByRole('region', { name: 'Later' })).getByText('Follow up renewal')).toBeInTheDocument()
+})

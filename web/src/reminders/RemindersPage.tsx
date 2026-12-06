@@ -18,6 +18,7 @@ export default function RemindersPage() {
     { key: 'overdue', items: reminders.data?.items.filter(item => item.due_on < today) ?? [] },
     { key: 'today', items: reminders.data?.items.filter(item => item.due_on === today) ?? [] },
     { key: 'upcoming', items: reminders.data?.items.filter(item => item.due_on > today && item.due_on <= end) ?? [] },
+    { key: 'later', items: reminders.data?.items.filter(item => item.due_on > end) ?? [] },
   ]
   const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' })
   return <div className="reminders-page">

@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Publicada: v1.1. Implementación v1.2 en verificación.**
+**Publicada: v1.2.**
 
 CRM en inglés y español para servicios profesionales, con packs configurables de seguros, admisión jurídica y búsqueda laboral. El código incluye una SPA React, API FastAPI y PostgreSQL 16 con aislamiento entre tenants.
 
@@ -43,7 +43,7 @@ El token demo queda en `sessionStorage["nexo.devToken"]`; salir lo elimina. Solo
 
 Repetir `seed-demo` conserva los cambios e imprime tokens nuevos. `seed-demo --reset` borra y recrea solo los dos tenants demo reservados, incluidos cambios, consentimientos y auditoría; usalo solo para reiniciar deliberadamente la demo.
 
-## Avisos en segundo plano (implementación v1.2)
+## Avisos en segundo plano
 
 Compose incluye `redis` y `worker`. El worker arq revisa al arrancar y cada cinco
 minutos, con el rol de aplicación y RLS por tenant. Redis no publica puertos;
@@ -105,8 +105,7 @@ La compilación incluye el chequeo TypeScript. Las pruebas de backend incluyen `
 
 ## Próximos pasos
 
-Los avisos de M2 están implementados localmente; quedan la integración de la
-versión y la verificación de la demo. M3–M12 siguen siendo metas del roadmap:
+Los avisos de M2 salieron en v1.2. M3–M12 siguen siendo metas del roadmap:
 
 | Hito | Resultado previsto |
 |---|---|

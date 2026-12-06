@@ -2,7 +2,7 @@
 
 [Español](README.es.md)
 
-**Released: v1.1. v1.2 implementation under verification.**
+**Released: v1.2.**
 
 English/Spanish CRM for professional services, with configurable insurance, legal intake and job-search packs. The source includes a React SPA, FastAPI API and PostgreSQL 16 with tenant isolation.
 
@@ -43,7 +43,7 @@ The demo token stays in `sessionStorage["nexo.devToken"]`; sign-out clears it. O
 
 Running `seed-demo` again preserves edits and prints fresh tokens. `seed-demo --reset` deletes and recreates only the two reserved demo tenants, including their edits, consents and audit history; use only when intentionally resetting the demo.
 
-## Background reminders (v1.2 implementation)
+## Background reminders
 
 Compose includes `redis` and `worker`. The arq worker scans at startup and every
 five minutes, using the application DB role and tenant RLS. Redis publishes no
@@ -103,8 +103,7 @@ The build includes TypeScript checking. Backend tests include `api/tests/test_rl
 
 ## What's next
 
-M2 reminders are implemented locally; release integration and demo verification
-are pending. M3–M12 remain roadmap targets:
+M2 reminders shipped in v1.2. M3–M12 remain roadmap targets:
 
 | Milestone | Planned outcome |
 |---|---|
