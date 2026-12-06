@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import delete, text
 
 from app.activities.models import Activity
+from app.ai.models import AISuggestion
 from app.ai.providers.fake import FakeProvider
 from app.audit.models import AuditEntry
 from app.companies.models import Company
@@ -48,7 +49,10 @@ def seed_demo(*, reset=False):
                 if not reset:
                     continue
                 # Owner-only reset, limited to reserved demo IDs; never TRUNCATE.
-                for model in (Reminder, Activity, Consent, AuditEntry, Deal, Contact, Company, User):
+                for model in (
+                    Reminder, AISuggestion, Activity, Consent, AuditEntry,
+                    Deal, Contact, Company, User,
+                ):
                     session.execute(delete(model).where(model.tenant_id == tenant_id))
                 session.delete(tenant)
                 session.flush()

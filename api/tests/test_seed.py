@@ -2,6 +2,7 @@ import pytest
 from sqlalchemy import select
 
 from app.activities.models import Activity
+from app.ai.models import AISuggestion
 from app.auth.tokens import TENANT_CLAIM, verify_token
 from app.companies.models import Company
 from app.consent.models import Consent
@@ -174,3 +175,23 @@ def test_seed_has_immediate_reminders(monkeypatch):
             assert all(row.provider == "fake" for row in rows if row.kind == "digest")
     # Reset must remove reminders before their referenced tasks/deals/users.
     seed.seed_demo(reset=True)
+
+
+def test_reset_removes_ai_suggestions():
+    from uuid import UUID
+
+    from app import seed
+
+    seed.seed_demo()
+    tenant_id = UUID(next(iter(DEMO_IDS)))
+    with tenant_session(tenant_id) as session:
+        activity = session.scalars(select(Activity).where(Activity.contact_id.is_not(None))).first()
+        user = session.scalars(select(User)).first()
+        session.add(AISuggestion(
+            tenant_id=tenant_id, contact_id=activity.contact_id, kind="summary",
+            input_hash="0" * 64, output={}, provider="fake", model="fake",
+            prompt_version="test", created_by=user.id, activity_id=activity.id,
+        ))
+    seed.seed_demo(reset=True)
+    with tenant_session(tenant_id) as session:
+        assert session.scalars(select(AISuggestion)).all() == []
