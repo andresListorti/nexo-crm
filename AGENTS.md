@@ -94,7 +94,12 @@ The owner runs a local multi-agent harness ("Arnés") that launches agents in pa
 - Released: v0.1 foundation, v0.2 CRM core, v0.3 AI assist, **v1.0** web app + private instance + docs (tag `v1.0`, pushed). 464 backend tests, 41 web tests at v1.0.
 - **v1.1** UI redesign "Tide chart" per `docs/superpowers/specs/2026-12-05-web-redesign.md`: tokens, rail shell, sign-in hero, View Transitions, scroll-driven header/edges/timeline, pipeline tide gauges with DragOverlay, contact two-column page and dark AI panel. Images live in `web/src/assets/`; fonts are `@fontsource-variable/big-shoulders-display` and `@fontsource-variable/hanken-grotesk`. 53 web tests. Browser-checked in Chrome at desktop width in ES and EN; the 360px layout was not checked in a real browser yet.
 - Known debt: the DB transaction stays open during AI provider calls; the AI provider is built per request; the rate limiter is in-memory per process. Board drag-and-drop was verified in Chrome with a mouse drag (both directions, persists after reload) and through the select path.
-- Next: check the redesign at 360px in a real browser, then roadmap M2 (spec §6.1), each milestone shipped whole (tests, docs, demo) before the next.
+- v1.1 was also checked at 360px in Chrome (tag `v1.1`, pushed).
+- **v1.2 = roadmap M2 (background jobs and reminders), IN PROGRESS.** Spec `docs/superpowers/specs/2026-12-05-m2-reminders-design.md`, plan `docs/superpowers/plans/2026-12-05-v1.2-m2-reminders.md`. Work happens on the local branch `v12-int` (not pushed):
+  - Done, reviewed and integrated: Task 1 (migration `0005_reminders`, tenant timezone, `nexo_tenant_ids()`, pack reminder rules), Task 2 (scan engine `app/reminders/engine.py` + AI digest `digest.py`), Task 3 (API `/api/v1/reminders`), Task 4 (web Reminders page + rail count). 538 backend + 64 web tests green on `v12-int`.
+  - **Remaining: Task 5** (arq worker `api/app/worker.py`, redis + worker services in both compose files, `run-reminders` CLI, `seed-demo` runs a scan, ADR 0007, architecture/README updates). Start it from `v12-int`. Then: `docker compose up -d --build`, walk the Reminders page in ES and EN (desktop and 360px), update this section, fast-forward `main`, `git tag -a v1.2`, run gitleaks, ask the owner before pushing.
+  - Do NOT merge commit `b198119` (an agent committed pytest temp dirs with throwaway test keys); its only useful change, the role-permissions test, is already in `v12-int` as `bf45964`.
+- After v1.2 ships: the owner pauses until Monday (Claude weekly quota nearly used). Next milestone is roadmap M3 per the design spec §6.1.
 
 ## 7. Pitfalls already paid for
 
@@ -104,3 +109,6 @@ The owner runs a local multi-agent harness ("Arnés") that launches agents in pa
 - Vite `VITE_*` variables are compiled into the bundle: never put secrets there; rebuild the web image after changing them.
 - Scroll-driven animations (`animation-timeline: scroll()`) must only animate transform, opacity or paint properties. Animating font-size or padding on a `scroll(root)` timeline changes page height and freezes rendering.
 - `seed-demo --reset` wipes the demo tenants, including edits and audit history.
+- After a Windows reboot, Docker Desktop does not start by itself: start it and wait for `nexo-crm-db-1` to be `healthy` before running tests, or every DB test errors with `OperationalError`.
+- Agents sometimes commit pytest temp folders (`.t3-correction-pytest/`, `.pytest-*`); check every agent commit's file list before merging.
+- The harness dashboard can report "not responding" while still launching a team: check its team list before relaunching, or you get duplicate teams burning quota.
