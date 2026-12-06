@@ -100,6 +100,14 @@ The owner runs a local multi-agent harness ("Arnés") that launches agents in pa
   - Known limits: the digest is written in the tenant's default locale, so it does not follow the UI language toggle, and it is a daily snapshot that does not change when reminders are marked done.
 - The owner paused after v1.2 until Monday 2026-12-07 (Claude weekly quota nearly used). Next milestone is roadmap M3 per the design spec §6.1; it needs a plan first.
 
+### How to resume (written 2026-12-05, end of session)
+
+1. `git status`: work from `main`. Last published commit is `3ace6fe` (tag `v1.2`, CI green); anything newer is local and needs the owner's OK to push.
+2. Start Docker Desktop, then `docker compose up -d --build` and `python scripts/verify_worktree.py`.
+3. M3 (design spec §6.1: CSV import with mapping, duplicate detection and merge, export, deletion requests): no design or plan exists yet. Write the spec, get the owner's approval, then the plan (§5 steps 1-2).
+4. Local leftovers, delete only with the owner's OK: branch `v12-int` (already merged), old `arnes/*` branches and their worktrees under the harness data folder. Never `git push --all`: the local branch `arnes/eq-20261205-203800-80i6-3-codex` holds commit `b198119` with throwaway test private keys. Scan what you publish with `gitleaks git --no-banner --log-opts="main <tag>" .`.
+5. Open follow-ups: digest with the real AI provider and the private instance with redis/worker are untested; decide whether the digest should follow the user's language.
+
 ## 7. Pitfalls already paid for
 
 - The `*.private.*` ignore rule silently hides any file with that pattern.
